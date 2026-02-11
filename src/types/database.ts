@@ -6,6 +6,8 @@ export interface FoodItem {
   color_group: string;
   portion_description: string;
   display_order: number;
+  user_id?: string | null;
+  is_custom?: boolean;
 }
 
 export interface FoodLog {

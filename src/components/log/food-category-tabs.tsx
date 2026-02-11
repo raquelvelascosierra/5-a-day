@@ -9,6 +9,8 @@ interface FoodCategoryTabsProps {
   loggedItemIds: Set<string>;
   optimisticIds: Set<string>;
   onToggle: (itemId: string) => void;
+  onAddClick?: (category: "fruit" | "vegetable" | "legume") => void;
+  searchQuery?: string;
 }
 
 export function FoodCategoryTabs({
@@ -16,10 +18,18 @@ export function FoodCategoryTabs({
   loggedItemIds,
   optimisticIds,
   onToggle,
+  onAddClick,
+  searchQuery,
 }: FoodCategoryTabsProps) {
-  const fruits = foodItems.filter((i) => i.category === "fruit").sort((a, b) => a.name.localeCompare(b.name));
-  const vegetables = foodItems.filter((i) => i.category === "vegetable").sort((a, b) => a.name.localeCompare(b.name));
-  const legumes = foodItems.filter((i) => i.category === "legume").sort((a, b) => a.name.localeCompare(b.name));
+  const query = searchQuery?.toLowerCase().trim() ?? "";
+
+  const filtered = query
+    ? foodItems.filter((i) => i.name.toLowerCase().includes(query))
+    : foodItems;
+
+  const fruits = filtered.filter((i) => i.category === "fruit").sort((a, b) => a.name.localeCompare(b.name));
+  const vegetables = filtered.filter((i) => i.category === "vegetable").sort((a, b) => a.name.localeCompare(b.name));
+  const legumes = filtered.filter((i) => i.category === "legume").sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <Tabs defaultValue="fruit" className="w-full">
@@ -35,19 +45,27 @@ export function FoodCategoryTabs({
         </TabsTrigger>
       </TabsList>
       <TabsContent value="fruit" className="mt-3">
+        {query && fruits.length === 0 && (
+          <p className="text-center text-sm text-muted-foreground py-4">No results for &ldquo;{searchQuery}&rdquo;</p>
+        )}
         <FoodItemGrid
           items={fruits}
           loggedItemIds={loggedItemIds}
           optimisticIds={optimisticIds}
           onToggle={onToggle}
+          onAddClick={onAddClick ? () => onAddClick("fruit") : undefined}
         />
       </TabsContent>
       <TabsContent value="vegetable" className="mt-3">
+        {query && vegetables.length === 0 && (
+          <p className="text-center text-sm text-muted-foreground py-4">No results for &ldquo;{searchQuery}&rdquo;</p>
+        )}
         <FoodItemGrid
           items={vegetables}
           loggedItemIds={loggedItemIds}
           optimisticIds={optimisticIds}
           onToggle={onToggle}
+          onAddClick={onAddClick ? () => onAddClick("vegetable") : undefined}
         />
       </TabsContent>
       <TabsContent value="legume" className="mt-3">
@@ -56,11 +74,15 @@ export function FoodCategoryTabs({
             <strong>NHS guideline:</strong> Beans and pulses count as a maximum of 1 of your 5-a-day, no matter how many portions you eat.
           </p>
         </div>
+        {query && legumes.length === 0 && (
+          <p className="text-center text-sm text-muted-foreground py-4">No results for &ldquo;{searchQuery}&rdquo;</p>
+        )}
         <FoodItemGrid
           items={legumes}
           loggedItemIds={loggedItemIds}
           optimisticIds={optimisticIds}
           onToggle={onToggle}
+          onAddClick={onAddClick ? () => onAddClick("legume") : undefined}
         />
       </TabsContent>
     </Tabs>

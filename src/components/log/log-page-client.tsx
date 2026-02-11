@@ -11,6 +11,8 @@ import { ProgressRing } from "./progress-ring";
 import { CommonRecentSection } from "./common-recent-section";
 import { FoodCategoryTabs } from "./food-category-tabs";
 import { MiniCalendar } from "./mini-calendar";
+import { FoodSearchInput } from "./food-search-input";
+import { AddFoodSheet } from "./add-food-sheet";
 import type { FoodItem, FoodLogWithItem } from "@/types/database";
 
 interface RecentFood {
@@ -41,8 +43,12 @@ export function LogPageClient({
   initialDayLogged,
 }: LogPageClientProps) {
   const [date, setDate] = useState(initialDate);
+  const [allFoodItems, setAllFoodItems] = useState(foodItems);
   const [logs, setLogs] = useState(initialLogs);
   const [dayLogged, setDayLogged] = useState(initialDayLogged);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [addSheetOpen, setAddSheetOpen] = useState(false);
+  const [addSheetCategory, setAddSheetCategory] = useState<"fruit" | "vegetable" | "legume">("fruit");
   const [optimisticLogs, addOptimistic] = useOptimistic(
     logs,
     (state: FoodLogWithItem[], foodItemId: string) => {
@@ -50,7 +56,7 @@ export function LogPageClient({
       if (exists) {
         return state.filter((l) => l.food_item_id !== foodItemId);
       }
-      const foodItem = foodItems.find((f) => f.id === foodItemId);
+      const foodItem = allFoodItems.find((f) => f.id === foodItemId);
       if (!foodItem) return state;
       return [
         ...state,
@@ -114,7 +120,7 @@ export function LogPageClient({
       if (result.error) {
         toast.error(result.error);
       } else {
-        const foodItem = foodItems.find((f) => f.id === foodItemId);
+        const foodItem = allFoodItems.find((f) => f.id === foodItemId);
         if (result.action === "added") {
           toast.success(`Added ${foodItem?.emoji} ${foodItem?.name}`);
         } else {
@@ -145,6 +151,15 @@ export function LogPageClient({
         toast.success("Day unmarked");
       }
     });
+  };
+
+  const handleAddClick = (category: "fruit" | "vegetable" | "legume") => {
+    setAddSheetCategory(category);
+    setAddSheetOpen(true);
+  };
+
+  const handleFoodAdded = (item: FoodItem) => {
+    setAllFoodItems((prev) => [...prev, item]);
   };
 
   // Calculate portions with NHS legume rule
@@ -181,10 +196,11 @@ export function LogPageClient({
           onToggle={handleToggle}
         />
         <FoodCategoryTabs
-          foodItems={foodItems}
+          foodItems={allFoodItems}
           loggedItemIds={loggedItemIds}
           optimisticIds={optimisticIds}
           onToggle={handleToggle}
+          onAddClick={handleAddClick}
         />
         <MiniCalendar selectedDate={date} onDateSelect={handleDateChange} />
       </div>
@@ -206,14 +222,25 @@ export function LogPageClient({
             loggedItemIds={loggedItemIds}
             onToggle={handleToggle}
           />
+          <FoodSearchInput value={searchQuery} onChange={setSearchQuery} />
           <FoodCategoryTabs
-            foodItems={foodItems}
+            foodItems={allFoodItems}
             loggedItemIds={loggedItemIds}
             optimisticIds={optimisticIds}
             onToggle={handleToggle}
+            onAddClick={handleAddClick}
+            searchQuery={searchQuery}
           />
         </div>
       </div>
+
+      {/* Add Food Sheet */}
+      <AddFoodSheet
+        open={addSheetOpen}
+        onOpenChange={setAddSheetOpen}
+        defaultCategory={addSheetCategory}
+        onFoodAdded={handleFoodAdded}
+      />
     </>
   );
 }
