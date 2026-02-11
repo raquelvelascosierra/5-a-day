@@ -18,16 +18,16 @@ export function CategoryPieChart({ data }: CategoryPieChartProps) {
   const total = data.reduce((sum, d) => sum + d.count, 0);
 
   return (
-    <div className="rounded-xl bg-white p-4 shadow-sm border h-full flex flex-col">
+    <div className="rounded-xl bg-white p-4 shadow-sm border lg:h-full flex flex-col">
       <h3 className="text-sm font-semibold mb-3">Category Breakdown</h3>
       {total === 0 ? (
         <p className="text-sm text-muted-foreground text-center py-8">
           No data for this period.
         </p>
       ) : (
-        <div className="flex-1 flex items-center gap-4 min-h-0">
-          <div className="flex-1 min-h-[180px] min-w-0">
-            <ResponsiveContainer width="100%" height="100%">
+        <div className="flex items-center gap-4">
+          <div className="w-[160px] h-[160px] shrink-0">
+            <ResponsiveContainer width="100%" height={160}>
               <PieChart>
                 <Pie
                   data={data}
