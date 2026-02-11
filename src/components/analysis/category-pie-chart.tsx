@@ -26,7 +26,7 @@ export function CategoryPieChart({ data }: CategoryPieChartProps) {
         </p>
       ) : (
         <div className="flex-1 flex items-center gap-4 min-h-0">
-          <div className="flex-1 h-full min-w-0">
+          <div className="flex-1 min-h-[180px] min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
