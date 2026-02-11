@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
@@ -13,9 +13,23 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#22c55e",
+  viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
   title: "5-a-Day | Fruit & Veg Tracker",
-  description: "Track your daily fruit, vegetable, and legume portions against the UK-recommended 5-a-day target.",
+  description:
+    "Track your daily fruit, vegetable, and legume portions against the UK-recommended 5-a-day target.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "5-a-Day",
+  },
+  icons: {
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({
