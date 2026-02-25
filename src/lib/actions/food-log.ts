@@ -59,6 +59,34 @@ export async function toggleFoodLog(foodItemId: string, logDate: string) {
   }
 }
 
+export async function updateFoodLogPortions(foodItemId: string, logDate: string, portions: number) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Not authenticated" };
+  }
+
+  // Upsert: updates if exists, inserts if not
+  const { error } = await supabase
+    .from("food_logs")
+    .upsert(
+      { user_id: user.id, food_item_id: foodItemId, log_date: logDate, portions },
+      { onConflict: "user_id,food_item_id,log_date" }
+    );
+
+  if (error) return { error: error.message };
+
+  // Also mark day as logged
+  await markDayAsLogged(user.id, logDate);
+
+  revalidatePath("/log");
+  return { success: true };
+}
+
 export async function toggleDayLogged(logDate: string) {
   const supabase = await createClient();
 

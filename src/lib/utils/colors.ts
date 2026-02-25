@@ -13,7 +13,7 @@ const HEATMAP_SCALE = [
 export const HEATMAP_UNLOGGED = "#e5e7eb"; // grey
 
 export function getHeatmapColor(count: number): string {
-  const idx = Math.min(count, HEATMAP_SCALE.length - 1);
+  const idx = Math.min(Math.floor(count), HEATMAP_SCALE.length - 1);
   return HEATMAP_SCALE[idx];
 }
 

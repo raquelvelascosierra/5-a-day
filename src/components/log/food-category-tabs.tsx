@@ -6,18 +6,20 @@ import type { FoodItem } from "@/types/database";
 
 interface FoodCategoryTabsProps {
   foodItems: FoodItem[];
-  loggedItemIds: Set<string>;
+  loggedItems: Map<string, number>;
   optimisticIds: Set<string>;
   onToggle: (itemId: string) => void;
+  onLongPress?: (itemId: string) => void;
   onAddClick?: (category: "fruit" | "vegetable" | "legume") => void;
   searchQuery?: string;
 }
 
 export function FoodCategoryTabs({
   foodItems,
-  loggedItemIds,
+  loggedItems,
   optimisticIds,
   onToggle,
+  onLongPress,
   onAddClick,
   searchQuery,
 }: FoodCategoryTabsProps) {
@@ -50,9 +52,10 @@ export function FoodCategoryTabs({
         )}
         <FoodItemGrid
           items={fruits}
-          loggedItemIds={loggedItemIds}
+          loggedItems={loggedItems}
           optimisticIds={optimisticIds}
           onToggle={onToggle}
+          onLongPress={onLongPress}
           onAddClick={onAddClick ? () => onAddClick("fruit") : undefined}
         />
       </TabsContent>
@@ -62,9 +65,10 @@ export function FoodCategoryTabs({
         )}
         <FoodItemGrid
           items={vegetables}
-          loggedItemIds={loggedItemIds}
+          loggedItems={loggedItems}
           optimisticIds={optimisticIds}
           onToggle={onToggle}
+          onLongPress={onLongPress}
           onAddClick={onAddClick ? () => onAddClick("vegetable") : undefined}
         />
       </TabsContent>
@@ -79,9 +83,10 @@ export function FoodCategoryTabs({
         )}
         <FoodItemGrid
           items={legumes}
-          loggedItemIds={loggedItemIds}
+          loggedItems={loggedItems}
           optimisticIds={optimisticIds}
           onToggle={onToggle}
+          onLongPress={onLongPress}
           onAddClick={onAddClick ? () => onAddClick("legume") : undefined}
         />
       </TabsContent>

@@ -3,7 +3,7 @@
 import { useState, useOptimistic, useTransition, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { toggleFoodLog, toggleDayLogged } from "@/lib/actions/food-log";
+import { toggleFoodLog, toggleDayLogged, updateFoodLogPortions } from "@/lib/actions/food-log";
 import { today } from "@/lib/utils/dates";
 import { Button } from "@/components/ui/button";
 import { DateHeader } from "./date-header";
@@ -35,6 +35,13 @@ interface LogPageClientProps {
   initialDayLogged: boolean;
 }
 
+const PORTION_OPTIONS = [
+  { value: 0.25, label: "¼" },
+  { value: 0.5, label: "½" },
+  { value: 0.75, label: "¾" },
+  { value: 1, label: "1" },
+];
+
 export function LogPageClient({
   initialDate,
   foodItems,
@@ -49,6 +56,7 @@ export function LogPageClient({
   const [searchQuery, setSearchQuery] = useState("");
   const [addSheetOpen, setAddSheetOpen] = useState(false);
   const [addSheetCategory, setAddSheetCategory] = useState<"fruit" | "vegetable" | "legume">("fruit");
+  const [portionPickerItem, setPortionPickerItem] = useState<string | null>(null);
   const [optimisticLogs, addOptimistic] = useOptimistic(
     logs,
     (state: FoodLogWithItem[], foodItemId: string) => {
@@ -98,6 +106,15 @@ export function LogPageClient({
 
     setLogs((logsResult.data as FoodLogWithItem[]) || []);
     setDayLogged(!!dayResult.data);
+  }, []);
+
+  // Correct server timezone mismatch on mount
+  useEffect(() => {
+    const clientToday = today();
+    if (initialDate !== clientToday && date === initialDate) {
+      setDate(clientToday);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -153,6 +170,25 @@ export function LogPageClient({
     });
   };
 
+  const handleLongPress = (foodItemId: string) => {
+    setPortionPickerItem(foodItemId);
+  };
+
+  const handleUpdatePortions = (foodItemId: string, portions: number) => {
+    setPortionPickerItem(null);
+    startTransition(async () => {
+      const result = await updateFoodLogPortions(foodItemId, date, portions);
+      if (result.error) {
+        toast.error(result.error);
+      } else {
+        const foodItem = allFoodItems.find((f) => f.id === foodItemId);
+        const label = portions === 1 ? "1 portion" : `${portions} portion`;
+        toast.success(`${foodItem?.emoji} ${foodItem?.name} → ${label}`);
+      }
+      await fetchLogs(date);
+    });
+  };
+
   const handleAddClick = (category: "fruit" | "vegetable" | "legume") => {
     setAddSheetCategory(category);
     setAddSheetOpen(true);
@@ -162,8 +198,13 @@ export function LogPageClient({
     setAllFoodItems((prev) => [...prev, item]);
   };
 
+  // Build loggedItems map: food_item_id -> portions
+  const loggedItems = new Map<string, number>();
+  for (const l of optimisticLogs) {
+    loggedItems.set(l.food_item_id, l.portions);
+  }
+
   // Calculate portions with NHS legume rule
-  const loggedItemIds = new Set(optimisticLogs.map((l) => l.food_item_id));
   const totalPortions = optimisticLogs.reduce((sum, l) => sum + l.portions, 0);
   const legumePortions = optimisticLogs
     .filter((l) => l.food_items.category === "legume")
@@ -183,6 +224,14 @@ export function LogPageClient({
     </Button>
   );
 
+  // Portion picker item info
+  const pickerFoodItem = portionPickerItem
+    ? allFoodItems.find((f) => f.id === portionPickerItem)
+    : null;
+  const pickerCurrentPortions = portionPickerItem
+    ? loggedItems.get(portionPickerItem) ?? 1
+    : 1;
+
   return (
     <>
       {/* Mobile layout */}
@@ -192,14 +241,16 @@ export function LogPageClient({
         {zeroPortionButton}
         <CommonRecentSection
           recentFoods={recentFoods}
-          loggedItemIds={loggedItemIds}
+          loggedItems={loggedItems}
           onToggle={handleToggle}
+          onLongPress={handleLongPress}
         />
         <FoodCategoryTabs
           foodItems={allFoodItems}
-          loggedItemIds={loggedItemIds}
+          loggedItems={loggedItems}
           optimisticIds={optimisticIds}
           onToggle={handleToggle}
+          onLongPress={handleLongPress}
           onAddClick={handleAddClick}
         />
         <MiniCalendar selectedDate={date} onDateSelect={handleDateChange} />
@@ -219,20 +270,62 @@ export function LogPageClient({
         <div className="flex-1 flex flex-col gap-4 min-w-0 overflow-y-auto">
           <CommonRecentSection
             recentFoods={recentFoods}
-            loggedItemIds={loggedItemIds}
+            loggedItems={loggedItems}
             onToggle={handleToggle}
+            onLongPress={handleLongPress}
           />
           <FoodSearchInput value={searchQuery} onChange={setSearchQuery} />
           <FoodCategoryTabs
             foodItems={allFoodItems}
-            loggedItemIds={loggedItemIds}
+            loggedItems={loggedItems}
             optimisticIds={optimisticIds}
             onToggle={handleToggle}
+            onLongPress={handleLongPress}
             onAddClick={handleAddClick}
             searchQuery={searchQuery}
           />
         </div>
       </div>
+
+      {/* Portion Picker Overlay */}
+      {portionPickerItem && pickerFoodItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+          onClick={() => setPortionPickerItem(null)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-xl p-5 w-64 space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="text-center">
+              <span className="text-3xl">{pickerFoodItem.emoji}</span>
+              <p className="text-sm font-medium mt-1">{pickerFoodItem.name}</p>
+              <p className="text-xs text-muted-foreground">Adjust portion size</p>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {PORTION_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => handleUpdatePortions(portionPickerItem, opt.value)}
+                  className={`rounded-xl py-2.5 text-sm font-semibold border-2 transition-all ${
+                    pickerCurrentPortions === opt.value
+                      ? "border-green-500 bg-green-50 text-green-800"
+                      : "border-gray-200 bg-white text-gray-700 hover:border-green-300"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={() => setPortionPickerItem(null)}
+              className="w-full text-xs text-muted-foreground hover:text-gray-600 pt-1"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Add Food Sheet */}
       <AddFoodSheet
