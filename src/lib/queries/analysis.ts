@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import type { FoodLogWithItem } from "@/types/database";
 
+const PAGE_SIZE = 1000;
+
 export async function getLogsForRange(
   startDate: string,
   endDate: string
@@ -12,16 +14,24 @@ export async function getLogsForRange(
   } = await supabase.auth.getUser();
   if (!user) return [];
 
-  const { data, error } = await supabase
-    .from("food_logs")
-    .select("*, food_items(*)")
-    .eq("user_id", user.id)
-    .gte("log_date", startDate)
-    .lte("log_date", endDate)
-    .order("log_date");
+  // Supabase caps each response at 1,000 rows by default, so fetch in pages.
+  // Sorting by id as well keeps the order stable between pages.
+  const logs: FoodLogWithItem[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("food_logs")
+      .select("*, food_items(*)")
+      .eq("user_id", user.id)
+      .gte("log_date", startDate)
+      .lte("log_date", endDate)
+      .order("log_date")
+      .order("id")
+      .range(from, from + PAGE_SIZE - 1);
 
-  if (error) throw error;
-  return data as FoodLogWithItem[];
+    if (error) throw error;
+    logs.push(...(data as FoodLogWithItem[]));
+    if (data.length < PAGE_SIZE) return logs;
+  }
 }
 
 export async function getLogsForYear(): Promise<FoodLogWithItem[]> {
