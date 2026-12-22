@@ -17,7 +17,7 @@ export function ColorPieChart({ data }: ColorPieChartProps) {
   const total = data.reduce((sum, d) => sum + d.count, 0);
 
   return (
-    <div className="rounded-xl bg-white p-4 shadow-sm border lg:h-full flex flex-col">
+    <div className="rounded-2xl bg-white p-4 lg:h-full flex flex-col">
       <h3 className="text-sm font-semibold mb-3">Color Variety</h3>
       {total === 0 ? (
         <p className="text-sm text-muted-foreground text-center py-8">
@@ -39,7 +39,7 @@ export function ColorPieChart({ data }: ColorPieChartProps) {
                   nameKey="color"
                 >
                   {data.map((entry) => (
-                    <Cell key={entry.color} fill={entry.fill} stroke="#e5e7eb" />
+                    <Cell key={entry.color} fill={entry.fill} stroke="#dee6e0" />
                   ))}
                 </Pie>
                 <Tooltip

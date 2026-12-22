@@ -2,6 +2,7 @@
 
 import { useRef, useCallback } from "react";
 import { cn } from "@/lib/utils";
+import { FoodIcon } from "@/components/food-icon";
 
 const LONG_PRESS_MS = 500;
 
@@ -92,11 +93,11 @@ function RecentButton({
       className={cn(
         "relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm border transition-all active:scale-95 select-none",
         isLogged
-          ? "bg-green-50 border-green-300 text-green-800"
-          : "bg-white border-gray-200 text-gray-700"
+          ? "bg-green-100 border-green-300 text-green-800"
+          : "bg-white border-transparent text-gray-700"
       )}
     >
-      <span>{item.food_items.emoji}</span>
+      <FoodIcon emoji={item.food_items.emoji} name={item.food_items.name} className="size-5 text-base" />
       <span className="whitespace-nowrap">{item.food_items.name}</span>
       {fractionText && (
         <span className="text-xs font-bold text-green-700">{fractionText}</span>

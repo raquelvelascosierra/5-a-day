@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { FoodIcon } from "@/components/food-icon";
 import { FOOD_EMOJIS } from "@/lib/utils/food-emoji-data";
 
 interface EmojiPickerGridProps {
@@ -15,15 +16,16 @@ export function EmojiPickerGrid({ selectedEmoji, onSelect }: EmojiPickerGridProp
         <button
           key={emoji}
           type="button"
+          aria-label={emoji}
           onClick={() => onSelect(emoji)}
           className={cn(
             "flex items-center justify-center text-2xl rounded-lg p-2 transition-all",
             selectedEmoji === emoji
-              ? "ring-2 ring-green-500 bg-green-50"
+              ? "ring-2 ring-green-500 bg-green-100"
               : "hover:bg-gray-100"
           )}
         >
-          {emoji}
+          <FoodIcon emoji={emoji} />
         </button>
       ))}
     </div>

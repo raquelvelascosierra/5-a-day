@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { DAILY_TARGET } from "@/lib/utils/constants";
+import { TARGET_MIN } from "@/lib/utils/constants";
 
 interface MiniCalendarProps {
   selectedDate: string;
@@ -80,7 +80,7 @@ export function MiniCalendar({ selectedDate, onDateSelect }: MiniCalendarProps) 
   };
 
   return (
-    <div className="rounded-xl bg-white p-3 shadow-sm border">
+    <div className="rounded-2xl bg-white p-3">
       <div className="flex items-center justify-between mb-2">
         <button onClick={prevMonth} className="p-1 text-muted-foreground hover:text-foreground">
           &lsaquo;
@@ -124,7 +124,7 @@ export function MiniCalendar({ selectedDate, onDateSelect }: MiniCalendarProps) 
                 <span
                   className={cn(
                     "absolute bottom-0.5 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full",
-                    count >= DAILY_TARGET ? "bg-green-500" : "bg-amber-400"
+                    count >= TARGET_MIN ? "bg-green-500" : "bg-amber-400"
                   )}
                 />
               )}

@@ -10,6 +10,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
+import { FoodIcon } from "@/components/food-icon";
 import { Button } from "@/components/ui/button";
 import { EmojiPickerGrid } from "./emoji-picker-grid";
 import { getEmojiMetadata, COLOR_GROUPS } from "@/lib/utils/food-emoji-data";
@@ -76,7 +77,9 @@ export function AddFoodSheet({
         toast.error(result.error);
       } else if (result.data) {
         onFoodAdded(result.data);
-        toast.success(`Added ${result.data.emoji} ${result.data.name}`);
+        toast.success(`Added ${result.data.name}`, {
+          icon: <FoodIcon emoji={result.data.emoji} name={result.data.name} className="size-5 text-base" />,
+        });
         onOpenChange(false);
       }
     });
@@ -134,7 +137,7 @@ export function AddFoodSheet({
 
           {/* Emoji picker */}
           <div>
-            <label className="text-sm font-medium mb-1.5 block">Emoji</label>
+            <label className="text-sm font-medium mb-1.5 block">Icon</label>
             <EmojiPickerGrid selectedEmoji={selectedEmoji} onSelect={handleEmojiSelect} />
           </div>
 

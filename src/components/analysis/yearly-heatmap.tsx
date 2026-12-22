@@ -6,7 +6,6 @@ import { getHeatmapColor, getHeatmapScale, HEATMAP_UNLOGGED } from "@/lib/utils/
 interface YearlyHeatmapProps {
   portionsByDate: Map<string, number>;
   loggedDays: Set<string>;
-  year: number;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -20,6 +19,15 @@ function formatDate(dateStr: string): string {
   return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 }
 
+/** The 12 months ending with the one that contains `todayStr`, oldest first. */
+function getPastMonths(todayStr: string): { year: number; month: number }[] {
+  const [year, month] = todayStr.split("-").map(Number);
+  return Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(year, month - 12 + i, 1);
+    return { year: d.getFullYear(), month: d.getMonth() + 1 };
+  });
+}
+
 interface TooltipData {
   date: string;
   portions: number | null;
@@ -27,16 +35,18 @@ interface TooltipData {
   y: number;
 }
 
-export function YearlyHeatmap({ portionsByDate, loggedDays, year }: YearlyHeatmapProps) {
+export function YearlyHeatmap({ portionsByDate, loggedDays }: YearlyHeatmapProps) {
   const todayStr = new Date().toISOString().split("T")[0];
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
+
+  const months = useMemo(() => getPastMonths(todayStr), [todayStr]);
 
   const grid = useMemo(() => {
     const rows: { day: number; cells: { date: string; portions: number | null; isFuture: boolean }[] }[] = [];
 
     for (let day = 1; day <= 31; day++) {
       const cells: { date: string; portions: number | null; isFuture: boolean }[] = [];
-      for (let month = 1; month <= 12; month++) {
+      for (const { year, month } of months) {
         const maxDays = daysInMonth(year, month);
         if (day > maxDays) {
           cells.push({ date: "", portions: null, isFuture: false });
@@ -52,22 +62,22 @@ export function YearlyHeatmap({ portionsByDate, loggedDays, year }: YearlyHeatma
     }
 
     return rows;
-  }, [portionsByDate, loggedDays, year, todayStr]);
+  }, [portionsByDate, loggedDays, months, todayStr]);
 
   const scale = getHeatmapScale();
 
   return (
-    <div className="rounded-xl bg-white p-4 shadow-sm border h-full flex flex-col relative">
-      <h3 className="text-sm font-semibold mb-3">{year} Overview</h3>
+    <div className="rounded-2xl bg-white p-4 h-full flex flex-col relative">
+      <h3 className="text-sm font-semibold mb-3">Past 12 Months</h3>
 
       <div className="overflow-x-auto -mx-1 flex-1 flex items-center">
         <table className="mx-auto border-separate" style={{ borderSpacing: "2px" }}>
           <thead>
             <tr>
               <th className="w-6" />
-              {MONTHS.map((m) => (
-                <th key={m} className="text-[10px] font-normal text-muted-foreground px-0.5 pb-1">
-                  {m}
+              {months.map(({ month }) => (
+                <th key={month} className="text-[10px] font-normal text-muted-foreground px-0.5 pb-1">
+                  {MONTHS[month - 1]}
                 </th>
               ))}
             </tr>
@@ -92,7 +102,7 @@ export function YearlyHeatmap({ portionsByDate, loggedDays, year }: YearlyHeatma
                       <td key={monthIdx}>
                         <div
                           className="h-3 w-3 rounded-[2px]"
-                          style={{ backgroundColor: "#f5f5f5" }}
+                          style={{ backgroundColor: "#f3f6f3" }}
                         />
                       </td>
                     );

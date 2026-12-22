@@ -17,7 +17,7 @@ export default async function MainLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
+    <div className="min-h-screen bg-background">
       <Header />
       <main className="pt-4 pb-4">{children}</main>
     </div>

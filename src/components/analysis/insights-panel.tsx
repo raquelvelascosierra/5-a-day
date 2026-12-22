@@ -1,5 +1,8 @@
 "use client";
 
+import { CalendarDays, ChartColumn, Salad, Target, type LucideIcon } from "lucide-react";
+import { FoodIcon } from "@/components/food-icon";
+import { TARGET_MIN } from "@/lib/utils/constants";
 import type { Insights } from "@/types/analysis";
 
 interface InsightsPanelProps {
@@ -8,38 +11,28 @@ interface InsightsPanelProps {
 
 export function InsightsPanel({ insights }: InsightsPanelProps) {
   return (
-    <div className="rounded-xl bg-white p-4 shadow-sm border h-full">
+    <div className="rounded-2xl bg-white p-4 h-full">
       <h3 className="text-sm font-semibold mb-3">Insights</h3>
-      <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <InsightCard
-          emoji="📅"
+          icon={CalendarDays}
           label="Days Logged"
           value={String(insights.totalDaysLogged)}
         />
         <InsightCard
-          emoji="🥗"
+          icon={Salad}
           label="Total Portions"
           value={String(insights.totalPortions)}
         />
         <InsightCard
-          emoji="📊"
+          icon={ChartColumn}
           label="Daily Average"
           value={insights.averagePerDay.toFixed(1)}
         />
         <InsightCard
-          emoji="🎯"
-          label="Days Hit 5-a-Day"
-          value={String(insights.daysHitTarget)}
-        />
-        <InsightCard
-          emoji="🔥"
-          label="Current Streak"
-          value={`${insights.currentStreak} days`}
-        />
-        <InsightCard
-          emoji="🏆"
-          label="Longest Streak"
-          value={`${insights.longestStreak} days`}
+          icon={Target}
+          label={`Days With ${TARGET_MIN}+`}
+          value={String(insights.daysOnTarget)}
         />
       </div>
       {insights.favoriteFoods.length > 0 && (
@@ -53,7 +46,7 @@ export function InsightsPanel({ insights }: InsightsPanelProps) {
                 key={food.name}
                 className="flex items-center gap-1 rounded-full bg-gray-50 px-2.5 py-1 text-xs"
               >
-                <span>{food.emoji}</span>
+                <FoodIcon emoji={food.emoji} name={food.name} className="size-5 text-base" />
                 <span>{food.name}</span>
                 <span className="text-muted-foreground">({food.count})</span>
               </div>
@@ -66,18 +59,18 @@ export function InsightsPanel({ insights }: InsightsPanelProps) {
 }
 
 function InsightCard({
-  emoji,
+  icon: Icon,
   label,
   value,
 }: {
-  emoji: string;
+  icon: LucideIcon;
   label: string;
   value: string;
 }) {
   return (
     <div className="rounded-lg bg-gray-50 p-2.5">
       <div className="flex items-center gap-1.5">
-        <span className="text-sm">{emoji}</span>
+        <Icon className="size-4 text-green-600" aria-hidden="true" />
         <span className="text-xs text-muted-foreground">{label}</span>
       </div>
       <p className="text-lg font-semibold mt-0.5">{value}</p>

@@ -2,6 +2,7 @@
 
 import { useRef, useCallback } from "react";
 import { cn } from "@/lib/utils";
+import { FoodIcon } from "@/components/food-icon";
 import type { FoodItem } from "@/types/database";
 
 const LONG_PRESS_MS = 500;
@@ -79,24 +80,24 @@ export function FoodItemCard({
         }
       }}
       className={cn(
-        "relative flex flex-col items-center gap-1 rounded-xl p-3 transition-all duration-200 active:scale-95 min-h-[80px] w-full border select-none overflow-hidden",
+        "relative flex flex-col items-center gap-1 rounded-2xl p-3 transition-all duration-200 active:scale-95 min-h-[80px] w-full border select-none overflow-hidden",
         isLogged
           ? isPartial
-            ? "border-green-300 shadow-sm"
-            : "bg-green-50 border-green-300 shadow-sm"
-          : "bg-white border-gray-200 hover:border-gray-300",
+            ? "bg-white border-green-300"
+            : "bg-green-100 border-green-300"
+          : "bg-white border-transparent hover:border-gray-300",
         isOptimistic && "opacity-70"
       )}
     >
       {/* Partial portion fill — green fill rising from the bottom */}
       {isPartial && (
         <div
-          className="absolute inset-x-0 bottom-0 bg-green-50 transition-all duration-300 rounded-b-xl"
+          className="absolute inset-x-0 bottom-0 bg-green-100 transition-all duration-300 rounded-b-2xl"
           style={{ height: `${fillPercent}%` }}
         />
       )}
       {/* Card content (above the fill) */}
-      <span className="relative text-2xl">{item.emoji}</span>
+      <FoodIcon emoji={item.emoji} name={item.name} className="relative size-10 text-3xl" />
       <span
         className={cn(
           "relative text-xs text-center leading-tight",
@@ -105,11 +106,11 @@ export function FoodItemCard({
       >
         {item.name}
       </span>
-      <span className="relative text-[10px] text-muted-foreground text-center leading-tight">
+      <span className="relative text-[11px] text-muted-foreground text-center leading-tight">
         {item.portion_description}
       </span>
       {fractionText && (
-        <span className="absolute top-1 right-1.5 text-xs font-bold text-green-700 bg-green-100 rounded-full w-5 h-5 flex items-center justify-center">
+        <span className="absolute top-1 right-1.5 text-xs font-bold text-white bg-green-600 rounded-full w-5 h-5 flex items-center justify-center">
           {fractionText}
         </span>
       )}

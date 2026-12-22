@@ -32,7 +32,7 @@ export async function addCustomFoodItem(
   }
 
   if (!input.emoji) {
-    return { error: "Please select an emoji" };
+    return { error: "Please select an icon" };
   }
 
   // Check for duplicates (same name + category for this user or globally)

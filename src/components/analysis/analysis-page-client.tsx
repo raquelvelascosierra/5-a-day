@@ -9,7 +9,7 @@ import { CategoryPieChart } from "./category-pie-chart";
 import { ColorPieChart } from "./color-pie-chart";
 import { InsightsPanel } from "./insights-panel";
 import { getDateRangeStart, today, getWeekdayName } from "@/lib/utils/dates";
-import { COLOR_MAP, DAILY_TARGET } from "@/lib/utils/constants";
+import { COLOR_MAP, TARGET_MIN } from "@/lib/utils/constants";
 import type { FoodLogWithItem } from "@/types/database";
 import type {
   DateRange,
@@ -35,8 +35,6 @@ export function AnalysisPageClient({ allLogs, loggedDays }: AnalysisPageClientPr
     () => allLogs.filter((l) => l.log_date >= rangeStart && l.log_date <= todayStr),
     [allLogs, rangeStart, todayStr]
   );
-
-  const currentYear = new Date().getFullYear();
 
   // Heatmap: portions by date + logged days set
   const portionsByDate = useMemo(() => {
@@ -114,7 +112,7 @@ export function AnalysisPageClient({ allLogs, loggedDays }: AnalysisPageClientPr
       .map(([color, count]) => ({
         color,
         count,
-        fill: COLOR_MAP[color] || "#6b7280",
+        fill: COLOR_MAP[color] || "#7a8a81",
       }))
       .sort((a, b) => b.count - a.count);
   }, [filteredLogs]);
@@ -129,46 +127,9 @@ export function AnalysisPageClient({ allLogs, loggedDays }: AnalysisPageClientPr
     const totalDaysLogged = dayMap.size;
     const totalPortions = filteredLogs.reduce((s, l) => s + l.portions, 0);
     const averagePerDay = totalDaysLogged > 0 ? totalPortions / totalDaysLogged : 0;
-    const daysHitTarget = Array.from(dayMap.values()).filter(
-      (v) => v >= DAILY_TARGET
+    const daysOnTarget = Array.from(dayMap.values()).filter(
+      (v) => v >= TARGET_MIN
     ).length;
-
-    // Streaks (working backwards from today)
-    const sortedDates = Array.from(dayMap.keys()).sort().reverse();
-    let currentStreak = 0;
-    let longestStreak = 0;
-    let tempStreak = 0;
-
-    // Current streak: consecutive days ending today/yesterday
-    const allSortedDates = Array.from(dayMap.keys())
-      .filter((d) => dayMap.get(d)! >= DAILY_TARGET)
-      .sort()
-      .reverse();
-
-    for (let i = 0; i < allSortedDates.length; i++) {
-      const d = new Date(allSortedDates[i] + "T00:00:00");
-      const expected = new Date(todayStr + "T00:00:00");
-      expected.setDate(expected.getDate() - i);
-      if (d.toISOString().split("T")[0] === expected.toISOString().split("T")[0]) {
-        currentStreak++;
-      } else {
-        break;
-      }
-    }
-
-    // Longest streak
-    const forwardSorted = allSortedDates.slice().reverse();
-    for (let i = 0; i < forwardSorted.length; i++) {
-      if (i === 0) {
-        tempStreak = 1;
-      } else {
-        const prev = new Date(forwardSorted[i - 1] + "T00:00:00");
-        const curr = new Date(forwardSorted[i] + "T00:00:00");
-        const diff = (curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24);
-        tempStreak = diff === 1 ? tempStreak + 1 : 1;
-      }
-      longestStreak = Math.max(longestStreak, tempStreak);
-    }
 
     // Favorite foods
     const foodCounts = new Map<string, { name: string; emoji: string; count: number }>();
@@ -203,13 +164,11 @@ export function AnalysisPageClient({ allLogs, loggedDays }: AnalysisPageClientPr
       totalDaysLogged,
       totalPortions,
       averagePerDay,
-      daysHitTarget,
-      currentStreak,
-      longestStreak,
+      daysOnTarget,
       favoriteFoods,
       bestDay,
     };
-  }, [filteredLogs, todayStr]);
+  }, [filteredLogs]);
 
   return (
     <div className="px-4">
@@ -224,7 +183,6 @@ export function AnalysisPageClient({ allLogs, loggedDays }: AnalysisPageClientPr
         <YearlyHeatmap
           portionsByDate={portionsByDate}
           loggedDays={loggedDaysSet}
-          year={currentYear}
         />
         <InsightsPanel insights={insights} />
         <PortionsLineChart data={dailyPortions} />
@@ -247,7 +205,6 @@ export function AnalysisPageClient({ allLogs, loggedDays }: AnalysisPageClientPr
           <YearlyHeatmap
             portionsByDate={portionsByDate}
             loggedDays={loggedDaysSet}
-            year={currentYear}
           />
         </div>
 

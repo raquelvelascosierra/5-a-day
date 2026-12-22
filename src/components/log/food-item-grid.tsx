@@ -44,7 +44,7 @@ export function FoodItemGrid({
       {onAddClick && (
         <button
           onClick={onAddClick}
-          className="flex flex-col items-center justify-center gap-1 rounded-xl p-3 min-h-[80px] w-full border-2 border-dashed border-gray-300 text-gray-400 hover:border-green-400 hover:text-green-500 transition-colors"
+          className="flex flex-col items-center justify-center gap-1 rounded-2xl p-3 min-h-[80px] w-full border-2 border-dashed border-gray-300 text-gray-500 hover:border-green-400 hover:text-green-600 transition-colors"
         >
           <span className="text-2xl">+</span>
           <span className="text-xs">Add</span>

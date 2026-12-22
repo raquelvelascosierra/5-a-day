@@ -1,4 +1,6 @@
-export const DAILY_TARGET = 5;
+/** A good day is anywhere in this range of portions. */
+export const TARGET_MIN = 3;
+export const TARGET_MAX = 5;
 
 export const CATEGORY_LABELS: Record<string, string> = {
   fruit: "Fruit",
@@ -7,33 +9,20 @@ export const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export const COLOR_MAP: Record<string, string> = {
-  red: "#ef4444",
-  orange: "#f97316",
-  yellow: "#eab308",
-  green: "#22c55e",
-  blue: "#3b82f6",
-  purple: "#a855f7",
-  white: "#f5f5f4",
-  beige: "#d4a574",
-  brown: "#92400e",
+  red: "#cf6f62",
+  orange: "#e3a05c",
+  yellow: "#d9b84f",
+  green: "#6e9767",
+  blue: "#6f88b8",
+  purple: "#8e78a8",
+  white: "#efede6",
+  beige: "#d9be8c",
+  brown: "#8a6248",
 };
 
-export const PROGRESS_MESSAGES = [
-  { max: 0, message: "Let's get started!" },
-  { max: 1, message: "Great start! Keep going!" },
-  { max: 2, message: "Nice! 3 more to go!" },
-  { max: 3, message: "Halfway there!" },
-  { max: 4, message: "Almost there! Just 1 more!" },
-  { max: 5, message: "You hit your 5-a-day!" },
-];
-
 export function getProgressMessage(portions: number): string {
-  if (portions >= 5) return "You hit your 5-a-day! 🎉";
-  const remaining = 5 - portions;
-  if (portions === 0) return "Let's get started!";
-  if (portions === 1) return `Great start! ${remaining} more to go!`;
-  if (portions === 2) return `Nice! ${remaining} more to go!`;
-  if (portions === 3) return "Halfway there!";
-  if (portions === 4) return "Almost there! Just 1 more!";
-  return "";
+  if (portions >= TARGET_MAX) return "That's your 5-a-day";
+  if (portions >= TARGET_MIN) return "A good day of fruit and veg";
+  if (portions > 0) return "Every portion counts";
+  return "Nothing logged yet";
 }

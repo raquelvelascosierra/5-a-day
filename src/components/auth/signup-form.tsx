@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Salad } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { OAuthButton } from "./oauth-button";
@@ -29,7 +30,7 @@ export function SignupForm() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader className="text-center">
-        <div className="text-4xl mb-2">🥗</div>
+        <Salad className="mx-auto mb-2 size-10 text-green-600" aria-hidden="true" />
         <CardTitle className="text-2xl">Create Account</CardTitle>
         <CardDescription>Start tracking your 5-a-day</CardDescription>
       </CardHeader>

@@ -1,12 +1,13 @@
 "use client";
 
+import { ChartColumn, NotebookPen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/log", label: "Log", icon: "📝" },
-  { href: "/analysis", label: "Analysis", icon: "📊" },
+  { href: "/log", label: "Log", icon: NotebookPen },
+  { href: "/analysis", label: "Analysis", icon: ChartColumn },
 ];
 
 export function BottomNav() {
@@ -28,7 +29,7 @@ export function BottomNav() {
                   : "text-muted-foreground"
               )}
             >
-              <span className="text-xl">{item.icon}</span>
+              <item.icon className="size-5" aria-hidden="true" />
               <span>{item.label}</span>
             </Link>
           );

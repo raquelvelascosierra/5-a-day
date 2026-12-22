@@ -16,7 +16,7 @@ export function FoodSearchInput({ value, onChange }: FoodSearchInputProps) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search food items..."
-        className="w-full rounded-lg border border-gray-300 pl-9 pr-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+        className="w-full rounded-lg border border-gray-300 bg-white pl-9 pr-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
       />
       {value && (
         <button

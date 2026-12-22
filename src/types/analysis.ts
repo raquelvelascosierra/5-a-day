@@ -28,9 +28,7 @@ export interface Insights {
   totalDaysLogged: number;
   totalPortions: number;
   averagePerDay: number;
-  daysHitTarget: number;
-  currentStreak: number;
-  longestStreak: number;
+  daysOnTarget: number;
   favoriteFoods: { name: string; emoji: string; count: number }[];
   bestDay: string;
 }

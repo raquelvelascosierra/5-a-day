@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Track your daily fruit & veg portions",
     start_url: "/log",
     display: "standalone",
-    background_color: "#f9fafb",
-    theme_color: "#22c55e",
+    background_color: "#f1f5f1",
+    theme_color: "#f1f5f1",
     icons: [
       { src: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },

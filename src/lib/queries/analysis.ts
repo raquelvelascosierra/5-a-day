@@ -1,4 +1,6 @@
+import { addDays, startOfMonth, subMonths } from "date-fns";
 import { createClient } from "@/lib/supabase/server";
+import { toDateString } from "@/lib/utils/dates";
 import type { FoodLogWithItem } from "@/types/database";
 
 const PAGE_SIZE = 1000;
@@ -34,14 +36,23 @@ export async function getLogsForRange(
   }
 }
 
-export async function getLogsForYear(): Promise<FoodLogWithItem[]> {
-  const year = new Date().getFullYear();
-  const startDate = `${year}-01-01`;
-  const endDate = `${year}-12-31`;
+// Starts on the 1st of this month last year, which covers both the 12 month
+// overview and the "1Y" range. Ends tomorrow, since the server runs on UTC and
+// it can already be the next day where the user is.
+function getPastYearRange() {
+  const now = new Date();
+  return {
+    startDate: toDateString(startOfMonth(subMonths(now, 12))),
+    endDate: toDateString(addDays(now, 1)),
+  };
+}
+
+export async function getLogsForPastYear(): Promise<FoodLogWithItem[]> {
+  const { startDate, endDate } = getPastYearRange();
   return getLogsForRange(startDate, endDate);
 }
 
-export async function getLoggedDaysForYear(): Promise<Set<string>> {
+export async function getLoggedDaysForPastYear(): Promise<Set<string>> {
   const supabase = await createClient();
 
   const {
@@ -49,13 +60,13 @@ export async function getLoggedDaysForYear(): Promise<Set<string>> {
   } = await supabase.auth.getUser();
   if (!user) return new Set();
 
-  const year = new Date().getFullYear();
+  const { startDate, endDate } = getPastYearRange();
   const { data, error } = await supabase
     .from("logged_days")
     .select("log_date")
     .eq("user_id", user.id)
-    .gte("log_date", `${year}-01-01`)
-    .lte("log_date", `${year}-12-31`);
+    .gte("log_date", startDate)
+    .lte("log_date", endDate);
 
   if (error) throw error;
   return new Set((data || []).map((d) => d.log_date));

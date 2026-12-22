@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { toggleFoodLog, toggleDayLogged, updateFoodLogPortions } from "@/lib/actions/food-log";
 import { today } from "@/lib/utils/dates";
 import { Button } from "@/components/ui/button";
+import { FoodIcon } from "@/components/food-icon";
 import { DateHeader } from "./date-header";
 import { ProgressRing } from "./progress-ring";
 import { CommonRecentSection } from "./common-recent-section";
@@ -41,6 +42,10 @@ const PORTION_OPTIONS = [
   { value: 0.75, label: "¾" },
   { value: 1, label: "1" },
 ];
+
+function toastIcon(food?: FoodItem) {
+  return food && <FoodIcon emoji={food.emoji} name={food.name} className="size-5 text-base" />;
+}
 
 export function LogPageClient({
   initialDate,
@@ -139,9 +144,9 @@ export function LogPageClient({
       } else {
         const foodItem = allFoodItems.find((f) => f.id === foodItemId);
         if (result.action === "added") {
-          toast.success(`Added ${foodItem?.emoji} ${foodItem?.name}`);
+          toast.success(`Added ${foodItem?.name}`, { icon: toastIcon(foodItem) });
         } else {
-          toast.success(`Removed ${foodItem?.emoji} ${foodItem?.name}`);
+          toast.success(`Removed ${foodItem?.name}`, { icon: toastIcon(foodItem) });
         }
       }
 
@@ -183,7 +188,7 @@ export function LogPageClient({
       } else {
         const foodItem = allFoodItems.find((f) => f.id === foodItemId);
         const label = portions === 1 ? "1 portion" : `${portions} portion`;
-        toast.success(`${foodItem?.emoji} ${foodItem?.name} → ${label}`);
+        toast.success(`${foodItem?.name} → ${label}`, { icon: toastIcon(foodItem) });
       }
       await fetchLogs(date);
     });
@@ -290,7 +295,7 @@ export function LogPageClient({
       {/* Portion Picker Overlay */}
       {portionPickerItem && pickerFoodItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-green-800/40"
           onClick={() => setPortionPickerItem(null)}
         >
           <div
@@ -298,7 +303,11 @@ export function LogPageClient({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="text-center">
-              <span className="text-3xl">{pickerFoodItem.emoji}</span>
+              <FoodIcon
+                emoji={pickerFoodItem.emoji}
+                name={pickerFoodItem.name}
+                className="mx-auto size-14 text-4xl"
+              />
               <p className="text-sm font-medium mt-1">{pickerFoodItem.name}</p>
               <p className="text-xs text-muted-foreground">Adjust portion size</p>
             </div>
@@ -309,7 +318,7 @@ export function LogPageClient({
                   onClick={() => handleUpdatePortions(portionPickerItem, opt.value)}
                   className={`rounded-xl py-2.5 text-sm font-semibold border-2 transition-all ${
                     pickerCurrentPortions === opt.value
-                      ? "border-green-500 bg-green-50 text-green-800"
+                      ? "border-green-500 bg-green-100 text-green-800"
                       : "border-gray-200 bg-white text-gray-700 hover:border-green-300"
                   }`}
                 >

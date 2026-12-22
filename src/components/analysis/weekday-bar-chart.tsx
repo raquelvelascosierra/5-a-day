@@ -8,9 +8,9 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  ReferenceLine,
+  ReferenceArea,
 } from "recharts";
-import { DAILY_TARGET } from "@/lib/utils/constants";
+import { TARGET_MAX, TARGET_MIN } from "@/lib/utils/constants";
 import type { WeekdayAverage } from "@/types/analysis";
 
 interface WeekdayBarChartProps {
@@ -19,7 +19,7 @@ interface WeekdayBarChartProps {
 
 export function WeekdayBarChart({ data }: WeekdayBarChartProps) {
   return (
-    <div className="rounded-xl bg-white p-4 shadow-sm border h-full flex flex-col">
+    <div className="rounded-2xl bg-white p-4 h-full flex flex-col">
       <h3 className="text-sm font-semibold mb-3">Average by Day of Week</h3>
       {data.length === 0 ? (
         <p className="text-sm text-muted-foreground text-center py-8">
@@ -28,7 +28,7 @@ export function WeekdayBarChart({ data }: WeekdayBarChartProps) {
       ) : (
         <ResponsiveContainer width="100%" height="100%" minHeight={150}>
           <BarChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#e9efea" />
             <XAxis dataKey="day" tick={{ fontSize: 10 }} />
             <YAxis tick={{ fontSize: 10 }} domain={[0, "auto"]} />
             <Tooltip
@@ -37,12 +37,14 @@ export function WeekdayBarChart({ data }: WeekdayBarChartProps) {
                 "Average",
               ]}
             />
-            <ReferenceLine
-              y={DAILY_TARGET}
-              stroke="#22c55e"
-              strokeDasharray="5 5"
+            <ReferenceArea
+              y1={TARGET_MIN}
+              y2={TARGET_MAX}
+              fill="#d6e5da"
+              fillOpacity={0.6}
+              ifOverflow="extendDomain"
             />
-            <Bar dataKey="average" fill="#86efac" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="average" fill="#a5c4ae" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       )}
