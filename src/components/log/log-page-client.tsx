@@ -14,6 +14,7 @@ import { FoodCategoryTabs } from "./food-category-tabs";
 import { MiniCalendar } from "./mini-calendar";
 import { FoodSearchInput } from "./food-search-input";
 import { AddFoodSheet } from "./add-food-sheet";
+import { LEGUME_DAILY_MAX } from "@/lib/utils/constants";
 import type { FoodItem, FoodLogWithItem } from "@/types/database";
 
 interface RecentFood {
@@ -209,13 +210,13 @@ export function LogPageClient({
     loggedItems.set(l.food_item_id, l.portions);
   }
 
-  // Calculate portions with NHS legume rule
+  // Calculate portions, counting legumes only up to the daily maximum
   const totalPortions = optimisticLogs.reduce((sum, l) => sum + l.portions, 0);
   const legumePortions = optimisticLogs
     .filter((l) => l.food_items.category === "legume")
     .reduce((sum, l) => sum + l.portions, 0);
   const nonLegumePortions = totalPortions - legumePortions;
-  const cappedLegume = Math.min(legumePortions, 1);
+  const cappedLegume = Math.min(legumePortions, LEGUME_DAILY_MAX);
   const effectivePortions = nonLegumePortions + cappedLegume;
 
   const zeroPortionButton = totalPortions === 0 && (

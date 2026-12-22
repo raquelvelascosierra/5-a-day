@@ -1,6 +1,6 @@
 "use client";
 
-import { TARGET_MAX, TARGET_MIN, getProgressMessage } from "@/lib/utils/constants";
+import { LEGUME_DAILY_MAX, TARGET_MAX, TARGET_MIN, getProgressMessage } from "@/lib/utils/constants";
 
 const RING_LENGTH = 2 * Math.PI * 28;
 
@@ -64,7 +64,7 @@ export function ProgressRing({ portions, legumeCapped }: ProgressRingProps) {
           </p>
           {portions !== legumeCapped && (
             <p className="text-xs text-muted-foreground mt-1">
-              {portions} total logged (legumes capped at 1)
+              {portions} total logged (legumes capped at {LEGUME_DAILY_MAX})
             </p>
           )}
         </div>

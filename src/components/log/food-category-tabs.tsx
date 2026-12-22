@@ -2,6 +2,7 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FoodItemGrid } from "./food-item-grid";
+import { LEGUME_DAILY_MAX } from "@/lib/utils/constants";
 import type { FoodItem } from "@/types/database";
 
 interface FoodCategoryTabsProps {
@@ -75,7 +76,7 @@ export function FoodCategoryTabs({
       <TabsContent value="legume" className="mt-3">
         <div className="mb-3 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2">
           <p className="text-xs text-amber-800">
-            <strong>NHS guideline:</strong> Beans and pulses count as a maximum of 1 of your 5-a-day, no matter how many portions you eat.
+            Legumes count for up to {LEGUME_DAILY_MAX} portions a day, no matter how many you eat.
           </p>
         </div>
         {query && legumes.length === 0 && (

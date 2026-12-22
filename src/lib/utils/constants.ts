@@ -2,6 +2,9 @@
 export const TARGET_MIN = 3;
 export const TARGET_MAX = 5;
 
+/** Legume portions that count each day. The NHS counts 1; this app counts 2. */
+export const LEGUME_DAILY_MAX = 2;
+
 export const CATEGORY_LABELS: Record<string, string> = {
   fruit: "Fruit",
   vegetable: "Vegetables",
