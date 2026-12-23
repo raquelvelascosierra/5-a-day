@@ -11,12 +11,11 @@ export interface TargetRange {
 export const PORTIONS_RANGE: TargetRange = { min: TARGET_MIN, max: TARGET_MAX };
 /** Grams. EFSA and the WHO advise at least 25 g for adults, and the UK 30 g. */
 export const FIBER_RANGE: TargetRange = { min: 25, max: 30 };
-/** Grams. The FDA daily value of 50 g, up to 1.2 g per kg for a 62 kg adult. */
-export const PROTEIN_RANGE: TargetRange = { min: 50, max: 75 };
+/** Grams. 1.2 to 1.6 g per kg of body weight. The bottom also fills the circle. */
+export const PROTEIN_RANGE: TargetRange = { min: 80, max: 105 };
 
-/** What fills the fiber and protein circles: the FDA daily values, in grams. */
+/** What fills the fiber circle: the FDA daily value, in grams. */
 export const FIBER_DAILY_VALUE = 28;
-export const PROTEIN_DAILY_VALUE = 50;
 
 /** Foods logged before this day are placeholders, so they can't be analyzed. */
 export const FOOD_DATA_START = "2026-02-07";

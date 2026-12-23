@@ -22,10 +22,10 @@ export const FIBER_HEATMAP: HeatmapScale = {
   unit: " g",
 };
 
-// Full days often go past the 50 g circle, so the colors keep going to 80 g.
+// The two darkest colors start at the bottom and top of PROTEIN_RANGE.
 export const PROTEIN_HEATMAP: HeatmapScale = {
   colors: ["#c9d3df", "#f7e8cf", "#f0d5aa", "#e7bf82", "#dba65e", "#c08940", "#9a6a2b", "#714919"],
-  steps: [0.5, 10, 20, 35, 50, 65, 80],
+  steps: [0.5, 15, 30, 45, 60, 80, 105],
   unit: " g",
 };
 

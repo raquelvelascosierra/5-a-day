@@ -5,7 +5,7 @@ import {
   FIBER_DAILY_VALUE,
   LEGUME_DAILY_MAX,
   PROTEIN_COLOR,
-  PROTEIN_DAILY_VALUE,
+  PROTEIN_RANGE,
   TARGET_MAX,
   TARGET_MIN,
   getProgressMessage,
@@ -93,7 +93,7 @@ export function ProgressRing({ portions, legumeCapped, nutrients }: ProgressRing
         <Ring
           label="Protein"
           value={`${Math.round(nutrients.protein)} g`}
-          fraction={nutrients.protein / PROTEIN_DAILY_VALUE}
+          fraction={nutrients.protein / PROTEIN_RANGE.min}
           color={PROTEIN_COLOR}
         />
       </div>
