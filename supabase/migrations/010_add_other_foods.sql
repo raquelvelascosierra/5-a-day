@@ -1,0 +1,146 @@
+-- Foods logged for fiber and protein. They never count as portions.
+ALTER TABLE food_items DROP CONSTRAINT IF EXISTS food_items_category_check;
+ALTER TABLE food_items ADD CONSTRAINT food_items_category_check
+  CHECK (category IN ('fruit', 'vegetable', 'legume', 'other'));
+
+-- Estimated grams in one portion. Where a value is missing, the app uses an
+-- average for the category (see src/lib/utils/nutrition.ts).
+ALTER TABLE food_items ADD COLUMN IF NOT EXISTS fiber_g numeric CHECK (fiber_g >= 0);
+ALTER TABLE food_items ADD COLUMN IF NOT EXISTS protein_g numeric CHECK (protein_g >= 0);
+
+-- Rough weight of one serving as eaten, and before cooking for foods where it
+-- changes. Shown when a food is held down, for use at the store.
+ALTER TABLE food_items ADD COLUMN IF NOT EXISTS weight text;
+ALTER TABLE food_items ADD COLUMN IF NOT EXISTS uncooked_weight text;
+
+-- Approximate USDA values times a typical portion weight. Custom foods with
+-- the same name get the estimate too.
+UPDATE food_items
+SET fiber_g = v.fiber::numeric, protein_g = v.protein::numeric
+FROM (VALUES
+  ('Apple', 4.4, NULL),
+  ('Apricot', 2.1, NULL),
+  ('Artichoke', 4.6, NULL),
+  ('Arugula', 0.6, NULL),
+  ('Asparagus', 1.5, NULL),
+  ('Avocado', 4.6, 1.4),
+  ('Baked Beans', 4.4, 4),
+  ('Bamboo shoots', 1.1, NULL),
+  ('Banana', 3.1, NULL),
+  ('Beansprouts', 0.6, NULL),
+  ('Beet', 1.6, NULL),
+  ('Black Beans', 7, 7.1),
+  ('Black-eyed Peas', 5.2, 6.2),
+  ('Blackberries', 4.2, NULL),
+  ('Blueberries', 1.9, NULL),
+  ('Bok Choy', 0.8, NULL),
+  ('Broccoli', 2.6, 2.3),
+  ('Brussels Sprouts', 2.1, 2),
+  ('Butternut squash', 2.6, NULL),
+  ('Cabbage', 2, NULL),
+  ('Cannellini Beans', 5, 6),
+  ('Carrot', 1.7, NULL),
+  ('Cauliflower', 1.8, NULL),
+  ('Celery', 1.3, NULL),
+  ('Cherries', 2.4, NULL),
+  ('Chickpeas', 5.1, 7.1),
+  ('Cilantro', 2.2, NULL),
+  ('Clementine', 1.3, NULL),
+  ('Coconut', 2, NULL),
+  ('Corn', 1.9, 2.7),
+  ('Cucumber', 0.4, NULL),
+  ('Dried Fruit', 2.1, NULL),
+  ('Edamame', 4.2, 9.5),
+  ('Eggplant', 2, NULL),
+  ('Fava Beans', 4.3, 6.1),
+  ('Fennel', 2.5, NULL),
+  ('Fig', 2.9, NULL),
+  ('Fruit salad', 1.2, NULL),
+  ('Grapefruit', 2, NULL),
+  ('Grapes', 0.6, NULL),
+  ('Green Beans', 2.6, NULL),
+  ('Greens', 2.2, NULL),
+  ('Hummus', 3.6, 6.3),
+  ('Kale', 1.6, NULL),
+  ('Kiwi', 2.1, NULL),
+  ('Leek', 1.6, NULL),
+  ('Lemon', 0.8, NULL),
+  ('Lentils', 6.3, 7.2),
+  ('Lettuce', 1.4, NULL),
+  ('Lima Beans', 5.6, 6.2),
+  ('Lime', 0.9, NULL),
+  ('Lychee', 1, NULL),
+  ('Mango', 1.3, NULL),
+  ('Melon', 1.4, NULL),
+  ('Microgreens', 0.6, NULL),
+  ('Mixed Veges', 1.9, NULL),
+  ('Mushrooms', 1.8, NULL),
+  ('Navy Beans', 8.4, 6.6),
+  ('Nectarine', 2.4, NULL),
+  ('Olive', 2.6, NULL),
+  ('Onion', 1.9, NULL),
+  ('Orange', 3.1, NULL),
+  ('Parsnip', 3.9, NULL),
+  ('Passion Fruit', 5.6, NULL),
+  ('Peach', 2.2, NULL),
+  ('Pear', 5.5, NULL),
+  ('Peas', 3.6, 4.3),
+  ('Pepper', 1.1, NULL),
+  ('Pineapple', 1.1, NULL),
+  ('Pinto Beans', 7.2, 7.2),
+  ('Plum', 0.9, NULL),
+  ('Pomegranate', 3.5, NULL),
+  ('Pumpkin', 0.9, NULL),
+  ('Radish', 1.3, NULL),
+  ('Raspberries', 5.2, NULL),
+  ('Red Kidney Beans', 5.9, 6.9),
+  ('Red lentils', 6.3, 7.2),
+  ('Salsa', 1.5, NULL),
+  ('Scallion', 2.1, NULL),
+  ('Spinach', 1.9, 2.4),
+  ('Split Peas', 6.6, 6.7),
+  ('Strawberries', 1.7, NULL),
+  ('Sweet Potato', 3.8, NULL),
+  ('Tangerine', 1.6, NULL),
+  ('Tofu', 0.7, 10),
+  ('Tomato', 1.5, NULL),
+  ('Turnip', 1.6, NULL),
+  ('Watercress', 0.2, NULL),
+  ('Watermelon', 0.6, NULL),
+  ('Zucchini', 0.8, NULL)
+) AS v(name, fiber, protein)
+WHERE lower(food_items.name) = lower(v.name) AND food_items.category <> 'other';
+
+-- Servings use hands as the measure: a palm is about 85 g of cooked meat or
+-- fish, a fist is about 1 cup and a thumb is about 30 g of cheese.
+INSERT INTO food_items (name, emoji, category, color_group, portion_description, display_order, fiber_g, protein_g, weight, uncooked_weight) VALUES
+('Bran Cereal', '🥣', 'other', 'brown', '1 small bowl', 201, 5, 3, '40 g', NULL),
+('Wholegrain Toast', '🍞', 'other', 'brown', '2 slices', 202, 4, 8, '65 g', NULL),
+('Oatmeal', '🥣', 'other', 'beige', '1 small bowl', 203, 4, 6, '235 g', '40 g'),
+('Whole Wheat Pasta', '🍝', 'other', 'brown', '1 fist, cooked', 204, 6, 8, '140 g', '60 g'),
+('Quinoa', '🥣', 'other', 'beige', '1 fist, cooked', 205, 5, 8, '185 g', '65 g'),
+('Brown Rice', '🍚', 'other', 'brown', '1 fist, cooked', 206, 3.5, 5, '195 g', '70 g'),
+('Potato', '🥔', 'other', 'beige', '1 medium, with skin', 207, 4, 4, '170 g', '215 g'),
+('Almonds', '🌰', 'other', 'brown', '1 small handful', 208, 3.5, 6, '30 g', NULL),
+('Pistachios', '🌰', 'other', 'green', '1 small handful', 209, 3, 6, '30 g, shelled', NULL),
+('Sunflower Seeds', '🥣', 'other', 'beige', '1 small handful', 210, 3, 6, '30 g', NULL),
+('Chia Seeds', '🥣', 'other', 'brown', '1 tbsp', 211, 4, 2, '12 g', NULL),
+('Popcorn', '🍿', 'other', 'white', '3 fists, popped', 212, 3.5, 3, '25 g', '30 g'),
+('Chicken', '🍗', 'other', 'beige', '1 palm, cooked', 213, 0, 26, '85 g', '115 g'),
+('Beef', '🥩', 'other', 'red', '1 palm, cooked', 214, 0, 22, '85 g', '115 g'),
+('Pork', '🥩', 'other', 'red', '1 palm, cooked', 215, 0, 22, '85 g', '115 g'),
+('Fish', '🐟', 'other', 'beige', '1 palm, cooked', 216, 0, 20, '85 g', '105 g'),
+('Canned Tuna', '🥫', 'other', 'beige', '1 small can', 217, 0, 22, '100 g, drained', NULL),
+('Shrimp', '🦐', 'other', 'red', '1 palmful, cooked', 218, 0, 17, '85 g', '105 g'),
+('Eggs', '🥚', 'other', 'white', '2 eggs', 219, 0, 12, '100 g', NULL),
+('Greek Yogurt', '🥛', 'other', 'white', '1 small pot', 220, 0, 15, '150 g', NULL),
+('Cottage Cheese', '🥣', 'other', 'white', '½ fist', 221, 0, 14, '115 g', NULL),
+('Cheese', '🧀', 'other', 'yellow', '1 thumb-size piece', 222, 0, 7, '30 g', NULL),
+('Milk', '🥛', 'other', 'white', '1 glass', 223, 0, 8, '240 ml', NULL),
+('Peanut Butter', '🥜', 'other', 'brown', '2 tbsp', 224, 1.6, 7, '30 g', NULL),
+('Pasta', '🍝', 'other', 'beige', '1 fist, cooked', 225, 2.5, 8, '140 g', '60 g'),
+('Couscous', '🥣', 'other', 'beige', '1 fist, cooked', 226, 2, 6, '155 g', '60 g'),
+('White Rice', '🍚', 'other', 'white', '1 fist, cooked', 227, 0.6, 4, '160 g', '55 g'),
+('White Toast', '🍞', 'other', 'beige', '2 slices', 228, 1.5, 5, '60 g', NULL),
+('Flour Tortilla', '🫓', 'other', 'beige', '1 medium', 229, 1.5, 4, '45 g', NULL),
+('Crackers', '🍘', 'other', 'beige', '5 crackers', 230, 0.5, 1.5, '15 g', NULL);

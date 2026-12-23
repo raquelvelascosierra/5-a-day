@@ -10,6 +10,7 @@ import { ColorPieChart } from "./color-pie-chart";
 import { InsightsPanel } from "./insights-panel";
 import { getDateRangeStart, today, getWeekdayName } from "@/lib/utils/dates";
 import { COLOR_MAP, TARGET_MIN } from "@/lib/utils/constants";
+import { countsAsPortion, sumNutrients } from "@/lib/utils/nutrition";
 import type { FoodLogWithItem } from "@/types/database";
 import type {
   DateRange,
@@ -30,16 +31,23 @@ export function AnalysisPageClient({ allLogs, loggedDays }: AnalysisPageClientPr
   const todayStr = today();
   const rangeStart = getDateRangeStart(range);
 
-  // Filter logs for selected range
-  const filteredLogs = useMemo(
+  // Everything logged in the selected range, including foods that aren't portions
+  const rangeLogs = useMemo(
     () => allLogs.filter((l) => l.log_date >= rangeStart && l.log_date <= todayStr),
     [allLogs, rangeStart, todayStr]
+  );
+
+  // The charts are about portions, so they leave out the Other tab
+  const filteredLogs = useMemo(
+    () => rangeLogs.filter((l) => countsAsPortion(l.food_items)),
+    [rangeLogs]
   );
 
   // Heatmap: portions by date + logged days set
   const portionsByDate = useMemo(() => {
     const dayMap = new Map<string, number>();
     for (const log of allLogs) {
+      if (!countsAsPortion(log.food_items)) continue;
       dayMap.set(log.log_date, (dayMap.get(log.log_date) || 0) + log.portions);
     }
     return dayMap;
@@ -160,6 +168,16 @@ export function AnalysisPageClient({ allLogs, loggedDays }: AnalysisPageClientPr
       }
     }
 
+    // Protein is averaged from the first day an Other food was logged. Before
+    // that there was no way to log it, and those days would drag it down.
+    const perDay = (logs: FoodLogWithItem[], nutrient: "fiber" | "protein") =>
+      logs.length > 0
+        ? sumNutrients(logs)[nutrient] / new Set(logs.map((l) => l.log_date)).size
+        : 0;
+    const firstOtherDay = rangeLogs
+      .filter((l) => !countsAsPortion(l.food_items))
+      .reduce((first, l) => (!first || l.log_date < first ? l.log_date : first), "");
+
     return {
       totalDaysLogged,
       totalPortions,
@@ -167,8 +185,12 @@ export function AnalysisPageClient({ allLogs, loggedDays }: AnalysisPageClientPr
       daysOnTarget,
       favoriteFoods,
       bestDay,
+      fiberPerDay: perDay(rangeLogs, "fiber"),
+      proteinPerDay: firstOtherDay
+        ? perDay(rangeLogs.filter((l) => l.log_date >= firstOtherDay), "protein")
+        : null,
     };
-  }, [filteredLogs]);
+  }, [filteredLogs, rangeLogs]);
 
   return (
     <div className="px-4">

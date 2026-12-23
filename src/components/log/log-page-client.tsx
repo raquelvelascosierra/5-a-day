@@ -11,11 +11,13 @@ import { DateHeader } from "./date-header";
 import { ProgressRing } from "./progress-ring";
 import { CommonRecentSection } from "./common-recent-section";
 import { FoodCategoryTabs } from "./food-category-tabs";
+import { ServingWeight } from "./serving-weight";
 import { MiniCalendar } from "./mini-calendar";
 import { FoodSearchInput } from "./food-search-input";
 import { AddFoodSheet } from "./add-food-sheet";
 import { LEGUME_DAILY_MAX } from "@/lib/utils/constants";
-import type { FoodItem, FoodLogWithItem } from "@/types/database";
+import { countsAsPortion, sumNutrients } from "@/lib/utils/nutrition";
+import type { FoodCategory, FoodItem, FoodLogWithItem } from "@/types/database";
 
 interface RecentFood {
   food_item_id: string;
@@ -44,6 +46,13 @@ const PORTION_OPTIONS = [
   { value: 1, label: "1" },
 ];
 
+const SERVING_OPTIONS = [
+  { value: 0.5, label: "½" },
+  { value: 1, label: "1" },
+  { value: 1.5, label: "1½" },
+  { value: 2, label: "2" },
+];
+
 function toastIcon(food?: FoodItem) {
   return food && <FoodIcon emoji={food.emoji} name={food.name} className="size-5 text-base" />;
 }
@@ -61,7 +70,7 @@ export function LogPageClient({
   const [dayLogged, setDayLogged] = useState(initialDayLogged);
   const [searchQuery, setSearchQuery] = useState("");
   const [addSheetOpen, setAddSheetOpen] = useState(false);
-  const [addSheetCategory, setAddSheetCategory] = useState<"fruit" | "vegetable" | "legume">("fruit");
+  const [addSheetCategory, setAddSheetCategory] = useState<FoodCategory>("fruit");
   const [portionPickerItem, setPortionPickerItem] = useState<string | null>(null);
   const [optimisticLogs, addOptimistic] = useOptimistic(
     logs,
@@ -133,12 +142,17 @@ export function LogPageClient({
     setDate(newDate);
   };
 
+  const isPortionFood = (foodItemId: string) => {
+    const foodItem = allFoodItems.find((f) => f.id === foodItemId);
+    return !foodItem || countsAsPortion(foodItem);
+  };
+
   const handleToggle = (foodItemId: string) => {
     setOptimisticIds((prev) => new Set([...prev, foodItemId]));
 
     startTransition(async () => {
       addOptimistic(foodItemId);
-      const result = await toggleFoodLog(foodItemId, date);
+      const result = await toggleFoodLog(foodItemId, date, isPortionFood(foodItemId));
 
       if (result.error) {
         toast.error(result.error);
@@ -183,19 +197,25 @@ export function LogPageClient({
   const handleUpdatePortions = (foodItemId: string, portions: number) => {
     setPortionPickerItem(null);
     startTransition(async () => {
-      const result = await updateFoodLogPortions(foodItemId, date, portions);
+      const result = await updateFoodLogPortions(
+        foodItemId,
+        date,
+        portions,
+        isPortionFood(foodItemId)
+      );
       if (result.error) {
         toast.error(result.error);
       } else {
         const foodItem = allFoodItems.find((f) => f.id === foodItemId);
-        const label = portions === 1 ? "1 portion" : `${portions} portion`;
+        const unit = isPortionFood(foodItemId) ? "portion" : "serving";
+        const label = `${portions} ${unit}${portions > 1 ? "s" : ""}`;
         toast.success(`${foodItem?.name} → ${label}`, { icon: toastIcon(foodItem) });
       }
       await fetchLogs(date);
     });
   };
 
-  const handleAddClick = (category: "fruit" | "vegetable" | "legume") => {
+  const handleAddClick = (category: FoodCategory) => {
     setAddSheetCategory(category);
     setAddSheetOpen(true);
   };
@@ -211,13 +231,16 @@ export function LogPageClient({
   }
 
   // Calculate portions, counting legumes only up to the daily maximum
-  const totalPortions = optimisticLogs.reduce((sum, l) => sum + l.portions, 0);
-  const legumePortions = optimisticLogs
+  const portionLogs = optimisticLogs.filter((l) => countsAsPortion(l.food_items));
+  const totalPortions = portionLogs.reduce((sum, l) => sum + l.portions, 0);
+  const legumePortions = portionLogs
     .filter((l) => l.food_items.category === "legume")
     .reduce((sum, l) => sum + l.portions, 0);
   const nonLegumePortions = totalPortions - legumePortions;
   const cappedLegume = Math.min(legumePortions, LEGUME_DAILY_MAX);
   const effectivePortions = nonLegumePortions + cappedLegume;
+
+  const nutrients = sumNutrients(optimisticLogs);
 
   const zeroPortionButton = totalPortions === 0 && (
     <Button
@@ -234,6 +257,7 @@ export function LogPageClient({
   const pickerFoodItem = portionPickerItem
     ? allFoodItems.find((f) => f.id === portionPickerItem)
     : null;
+  const pickerIsPortion = !pickerFoodItem || countsAsPortion(pickerFoodItem);
   const pickerCurrentPortions = portionPickerItem
     ? loggedItems.get(portionPickerItem) ?? 1
     : 1;
@@ -255,6 +279,7 @@ export function LogPageClient({
           foodItems={allFoodItems}
           loggedItems={loggedItems}
           optimisticIds={optimisticIds}
+          nutrients={nutrients}
           onToggle={handleToggle}
           onLongPress={handleLongPress}
           onAddClick={handleAddClick}
@@ -285,6 +310,7 @@ export function LogPageClient({
             foodItems={allFoodItems}
             loggedItems={loggedItems}
             optimisticIds={optimisticIds}
+            nutrients={nutrients}
             onToggle={handleToggle}
             onLongPress={handleLongPress}
             onAddClick={handleAddClick}
@@ -310,10 +336,14 @@ export function LogPageClient({
                 className="mx-auto size-14 text-4xl"
               />
               <p className="text-sm font-medium mt-1">{pickerFoodItem.name}</p>
-              <p className="text-xs text-muted-foreground">Adjust portion size</p>
+              <p className="text-xs text-muted-foreground">
+                {pickerIsPortion
+                  ? "Adjust portion size"
+                  : `How many servings? (${pickerFoodItem.portion_description})`}
+              </p>
             </div>
             <div className="grid grid-cols-4 gap-2">
-              {PORTION_OPTIONS.map((opt) => (
+              {(pickerIsPortion ? PORTION_OPTIONS : SERVING_OPTIONS).map((opt) => (
                 <button
                   key={opt.value}
                   onClick={() => handleUpdatePortions(portionPickerItem, opt.value)}
@@ -327,6 +357,7 @@ export function LogPageClient({
                 </button>
               ))}
             </div>
+            <ServingWeight item={pickerFoodItem} />
             <button
               onClick={() => setPortionPickerItem(null)}
               className="w-full text-xs text-muted-foreground hover:text-gray-600 pt-1"

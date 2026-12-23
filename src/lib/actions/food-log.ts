@@ -10,7 +10,13 @@ async function markDayAsLogged(userId: string, logDate: string) {
     .upsert({ user_id: userId, log_date: logDate }, { onConflict: "user_id,log_date" });
 }
 
-export async function toggleFoodLog(foodItemId: string, logDate: string) {
+// Foods from the Other tab don't mark the day as logged. Otherwise a day with
+// only breakfast eggs on it would be recorded as a day with 0 portions.
+export async function toggleFoodLog(
+  foodItemId: string,
+  logDate: string,
+  marksDay = true
+) {
   const supabase = await createClient();
 
   const {
@@ -51,15 +57,19 @@ export async function toggleFoodLog(foodItemId: string, logDate: string) {
 
     if (error) return { error: error.message };
 
-    // Also mark day as logged
-    await markDayAsLogged(user.id, logDate);
+    if (marksDay) await markDayAsLogged(user.id, logDate);
 
     revalidatePath("/log");
     return { action: "added" as const };
   }
 }
 
-export async function updateFoodLogPortions(foodItemId: string, logDate: string, portions: number) {
+export async function updateFoodLogPortions(
+  foodItemId: string,
+  logDate: string,
+  portions: number,
+  marksDay = true
+) {
   const supabase = await createClient();
 
   const {
@@ -80,8 +90,7 @@ export async function updateFoodLogPortions(foodItemId: string, logDate: string,
 
   if (error) return { error: error.message };
 
-  // Also mark day as logged
-  await markDayAsLogged(user.id, logDate);
+  if (marksDay) await markDayAsLogged(user.id, logDate);
 
   revalidatePath("/log");
   return { success: true };
@@ -107,12 +116,13 @@ export async function toggleDayLogged(logDate: string) {
     .single();
 
   if (existing) {
-    // Remove the day marker (only if no food logs exist for that day)
+    // Remove the day marker (only if no portions are logged for that day)
     const { data: foodLogs } = await supabase
       .from("food_logs")
-      .select("id")
+      .select("id, food_items!inner(category)")
       .eq("user_id", user.id)
       .eq("log_date", logDate)
+      .neq("food_items.category", "other")
       .limit(1);
 
     if (foodLogs && foodLogs.length > 0) {

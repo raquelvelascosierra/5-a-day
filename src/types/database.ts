@@ -1,11 +1,21 @@
+/** "other" foods add fiber and protein but don't count as portions. */
+export type FoodCategory = "fruit" | "vegetable" | "legume" | "other";
+
 export interface FoodItem {
   id: string;
   name: string;
   emoji: string;
-  category: "fruit" | "vegetable" | "legume";
+  category: FoodCategory;
   color_group: string;
   portion_description: string;
   display_order: number;
+  /** Estimated grams in one portion. Null means use the category average. */
+  fiber_g?: number | null;
+  protein_g?: number | null;
+  /** Rough weight of one serving as eaten, such as "85 g". */
+  weight?: string | null;
+  /** The same serving before cooking, for foods where the weight changes. */
+  uncooked_weight?: string | null;
   user_id?: string | null;
   is_custom?: boolean;
 }

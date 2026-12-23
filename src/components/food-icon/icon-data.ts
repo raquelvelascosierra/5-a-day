@@ -99,6 +99,12 @@ const bowl = (food: string, bits: string): IconLayer[] => [
   shape("M6 23C8 28 40 28 42 23C42 35 35 42 24 42C13 42 6 35 6 23Z", "#7D93A6"),
 ];
 
+const pastaBowl = (pasta: string, dark: string): IconLayer[] => [
+  shape("M7 23C8 12 17 8 24 8C31 8 40 12 41 23Z", pasta),
+  line("M12 21C14 13 21 11 25 15C28 19 22 22 20 18M27 21C26 15 32 12 36 18M18 12C24 9 31 11 34 14", dark, 1.8),
+  shape("M6 23H42C42 35 35 42 24 42C13 42 6 35 6 23Z", "#7D93A6"),
+];
+
 const pod = (color: string, pea: string): IconLayer[] => [
   shape("M5 34C8 18 24 6 43 9C44 26 28 42 9 40C6 39 5 37 5 34Z", color),
   shape(dots([[16, 32], [24, 25.5], [32, 18.5]], 4.8), pea),
@@ -514,6 +520,118 @@ export const ICONS = {
     line("M17 11L22 14M16 17L21 18M25 30L31 32M25 37L31 38", "#AF8B58", 2),
   ],
   tofu: cutCubes("#EFE8D6", "#DED4BB", "#F9F5EA"),
+
+  toast: [
+    shape("M12 7H36C44 7 46 17 40 21V38C40 41 38 43 35 43H13C10 43 8 41 8 38V21C2 17 4 7 12 7Z", "#A9764A"),
+    shape("M13 11H35C40 11 41 17 36 19V37C36 38 35 39 34 39H14C13 39 12 38 12 37V19C7 17 8 11 13 11Z", "#D9B384"),
+    shape(dots([[18, 17], [28, 15.5], [23, 23], [31, 25], [17, 30], [26, 33]], 1.5), "#A9764A"),
+  ],
+  oatmeal: bowl("#DCC39A", "#BF9F6E"),
+  brownRice: bowl("#C7A67C", "#E6D0AE"),
+  quinoa: bowl("#E4D3A8", "#B9705A"),
+  chia: bowl("#77717C", "#4F4A52"),
+  almonds: [
+    shape("M15 7C24 11 28 21 23 29C20 33 13 33 9 29C4 22 7 12 15 7Z", "#B5794C"),
+    shape("M35 15C43 21 45 32 39 39C35 43 28 42 25 37C22 29 27 19 35 15Z", "#9C6540"),
+    line("M15 13C13 18 13 23 15 27M18 15C19 19 19 23 18 26M35 21C32 26 31 31 32 36M37 24C37 28 37 32 35 35", "#D9AE84", 1.6),
+  ],
+  eggs: [
+    shape("M31 12C38 12 44 23 44 31C44 38 38 42 31 42C24 42 19 38 19 31C19 23 24 12 31 12Z", "#D9B08C"),
+    shape("M18 7C26 7 32 19 32 28C32 36 26 41 18 41C10 41 4 36 4 28C4 19 10 7 18 7Z", "#F1E2CD"),
+    shape(circle(18, 28, 7.5), "#E9B44C"),
+    shape(circle(15.5, 25.5, 2), "#F6D68E"),
+  ],
+  chicken: [
+    line("M29 30L39 40", "#F1E7D6", 5),
+    shape(dots([[38, 43], [43, 38]], 3.6), "#F1E7D6"),
+    shape("M8 9C16 2 29 6 33 16C36 24 35 31 32 33C29 36 21 36 14 32C4 27 1 16 8 9Z", "#BF8150"),
+    line("M11 14C14 10 19 9 23 11", "#E0AE80", 2.6),
+  ],
+  fish: [
+    shape("M33 24L45 13C43 20 43 28 45 35Z", "#C9766A"),
+    shape("M3 24C10 12 27 10 37 24C27 38 10 36 3 24Z", "#DE9080"),
+    line("M16 16C19 21 19 27 16 32M23 19C25 22 25 26 23 29M29 21C30 23 30 25 29 27", "#F0BFB2", 1.8),
+    shape(circle(10, 22, 1.8), "#4F4A52"),
+  ],
+  beef: [
+    shape("M9 13C17 4 34 5 41 15C47 25 42 38 31 41C22 43 19 36 13 33C3 29 2 20 9 13Z", "#F0DDD0"),
+    shape("M12 16C19 8 32 9 38 17C42 25 38 35 30 37C24 38 21 32 15 29C7 26 7 21 12 16Z", "#B5605A"),
+    shape(circle(20, 20, 4, 3.4), "#F0DDD0"),
+    line("M28 17C32 20 33 24 31 29", "#D9948C", 2),
+  ],
+  yogurt: [
+    shape(circle(24, 12, 16, 5), "#D5DEE2"),
+    shape("M8 12C12 18 36 18 40 12L36 39C35 43 32 44 24 44C16 44 13 43 12 39Z", "#7D93A6"),
+    shape(circle(24, 12, 13, 3.6), "#FBF8F1"),
+    shape("M10.5 24H37.5L36 34H12Z", "#F4F0E6"),
+  ],
+  cottageCheese: bowl("#F7F2E6", "#E2D9C3"),
+  branCereal: bowl("#A9764A", "#C99A6B"),
+  sunflowerSeeds: bowl("#CFC6B4", "#77716A"),
+  couscous: bowl("#EBD9A6", "#D9BE7C"),
+  whiteRice: bowl("#F3EEE0", "#FFFDF6"),
+  pasta: pastaBowl("#EBCB84", "#CFA655"),
+  wholeWheatPasta: pastaBowl("#BF9160", "#99693F"),
+  whiteToast: [
+    shape("M12 7H36C44 7 46 17 40 21V38C40 41 38 43 35 43H13C10 43 8 41 8 38V21C2 17 4 7 12 7Z", "#D9A56C"),
+    shape("M13 11H35C40 11 41 17 36 19V37C36 38 35 39 34 39H14C13 39 12 38 12 37V19C7 17 8 11 13 11Z", "#F8EEDB"),
+  ],
+  pistachios: [
+    shape(circle(16, 19, 11, 9), "#E3CFA8"),
+    shape(circle(17, 19, 7.5, 4.6), "#8FB26B"),
+    shape(circle(31, 33, 12, 9.5), "#D6BE92"),
+    shape(circle(32, 33, 8.2, 4.8), "#7FA35D"),
+  ],
+  popcorn: [
+    shape(dots([[14, 17], [22, 11], [31, 12], [36, 18], [25, 18]], 6.4), "#F6E7BE"),
+    shape(dots([[16, 15], [27, 11], [33, 17], [23, 18]], 2.2), "#E5C878"),
+    shape("M9 20H39L35 44H13Z", "#F8F1E4"),
+    shape("M9 20H15L18 44H13ZM21 20H27L26 44H22ZM33 20H39L35 44H30Z", "#CF6F62"),
+  ],
+  pork: [
+    shape("M10 12C19 4 36 7 41 18C45 29 37 41 25 41C13 41 4 33 4 24C4 19 6 15 10 12Z", "#F5E6DC"),
+    shape("M13 16C20 9 33 11 37 20C40 28 34 37 25 37C15 37 8 31 8 24C8 21 10 18 13 16Z", "#E3A39A"),
+    line("M15 26C19 21 25 28 30 21", "#F5E6DC", 2.4),
+  ],
+  cannedTuna: [
+    shape("M5 18V34C5 39 13 42 24 42C35 42 43 39 43 34V18Z", "#7D93A6"),
+    shape("M5 23V31C5 36 13 39 24 39C35 39 43 36 43 31V23C43 28 35 31 24 31C13 31 5 28 5 23Z", "#F1E7D6"),
+    shape(circle(24, 18, 19, 7.5), "#D5DEE2"),
+    shape(circle(24, 18, 15.5, 5.4), "#E2B8A0"),
+    line("M15 18C18 16 21 20 24 18C27 16 30 20 33 18", "#C9907A", 1.8),
+  ],
+  shrimp: [
+    line("M37 13C27 7 11 13 11 26C11 36 20 40 28 37", "#E59A84", 10),
+    line("M22 9L25 17M12 16L19 21M8 28L17 27M16 38L20 31", "#F6D3C6", 2),
+    shape("M27 32L40 29C38 34 38 38 41 43C35 44 29 42 26 40Z", "#CF6F62"),
+    line("M38 11C42 8 43 6 44 3M38 13C42 13 44 12 46 10", "#CF6F62", 1.6),
+    shape(circle(35, 12.5, 1.6), "#4F4A52"),
+  ],
+  cheese: [
+    shape("M4 25L31 9C39 11 44 17 44 25Z", "#F0D080"),
+    shape("M4 25H44V39H4Z", "#E3B955"),
+    shape(circle(14, 32, 3.2) + circle(28, 31, 2.4) + circle(36, 35, 2.8), "#C99B3B"),
+  ],
+  milk: [
+    shape("M11 5H37L34 43H14Z", "#D5DEE2"),
+    shape("M12.8 14H35.2L33 40.5H15Z", "#FDFBF5"),
+  ],
+  peanutButter: [
+    shape("M10 15H38C40 17 41 19 41 22V38C41 42 39 44 35 44H13C9 44 7 42 7 38V22C7 19 8 17 10 15Z", "#C68F55"),
+    shape("M7 24H41V36H7Z", "#F8F1E4"),
+    shape("M10 6H38V14H10Z", "#CF6F62"),
+    line("M15 30H33", "#C68F55", 3),
+  ],
+  tortilla: [
+    shape(circle(24, 24, 20), "#DDBB85"),
+    shape(circle(24, 24, 17.5), "#F1DDB6"),
+    shape(dots([[17, 17], [30, 15], [24, 25], [14, 28], [33, 29], [22, 35]], 2.2, 1.7), "#CFA66B"),
+  ],
+  crackers: [
+    shape("M17 6H43V32H17Z", "#CFA66B"),
+    shape("M5 16H31V42H5Z", "#EBCB94"),
+    shape(dots([[11, 22], [18, 22], [25, 22], [11, 29], [18, 29], [25, 29], [11, 36], [18, 36], [25, 36]], 1.3), "#B98F4F"),
+  ],
 } satisfies Record<string, IconLayer[]>;
 
 export type IconName = keyof typeof ICONS;
@@ -612,6 +730,37 @@ const ICON_BY_FOOD: Record<string, IconName> = {
   "red lentils": "redLentils",
   "split peas": "splitPeas",
   tofu: "tofu",
+
+  "wholegrain toast": "toast",
+  oatmeal: "oatmeal",
+  "brown rice": "brownRice",
+  quinoa: "quinoa",
+  "chia seeds": "chia",
+  almonds: "almonds",
+  eggs: "eggs",
+  chicken: "chicken",
+  fish: "fish",
+  beef: "beef",
+  "greek yogurt": "yogurt",
+  "cottage cheese": "cottageCheese",
+  "bran cereal": "branCereal",
+  "whole wheat pasta": "wholeWheatPasta",
+  potato: "potato",
+  pistachios: "pistachios",
+  "sunflower seeds": "sunflowerSeeds",
+  popcorn: "popcorn",
+  pork: "pork",
+  "canned tuna": "cannedTuna",
+  shrimp: "shrimp",
+  cheese: "cheese",
+  milk: "milk",
+  "peanut butter": "peanutButter",
+  pasta: "pasta",
+  couscous: "couscous",
+  "white rice": "whiteRice",
+  "white toast": "whiteToast",
+  "flour tortilla": "tortilla",
+  crackers: "crackers",
 };
 
 /** Icon for each emoji in the "add a food" picker, used for foods not named above. */
@@ -655,6 +804,22 @@ const ICON_BY_EMOJI: Record<string, IconName> = {
   "🫛": "peas",
   "🥜": "peanut",
   "🧈": "tofu",
+  "🍞": "toast",
+  "🥣": "oatmeal",
+  "🍚": "brownRice",
+  "🌰": "almonds",
+  "🥚": "eggs",
+  "🍗": "chicken",
+  "🐟": "fish",
+  "🥩": "beef",
+  "🥛": "milk",
+  "🍝": "pasta",
+  "🍿": "popcorn",
+  "🥫": "cannedTuna",
+  "🦐": "shrimp",
+  "🧀": "cheese",
+  "🫓": "tortilla",
+  "🍘": "crackers",
 };
 
 /** Finds a drawing by food name first, then by emoji. */

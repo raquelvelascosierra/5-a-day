@@ -9,6 +9,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   fruit: "Fruit",
   vegetable: "Vegetables",
   legume: "Legumes",
+  other: "Other",
 };
 
 export const COLOR_MAP: Record<string, string> = {

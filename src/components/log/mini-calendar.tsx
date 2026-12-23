@@ -36,10 +36,11 @@ export function MiniCalendar({ selectedDate, onDateSelect }: MiniCalendarProps) 
 
     const { data } = await supabase
       .from("food_logs")
-      .select("log_date, portions")
+      .select("log_date, portions, food_items!inner(category)")
       .eq("user_id", user.id)
       .gte("log_date", startDate)
-      .lt("log_date", endDate);
+      .lt("log_date", endDate)
+      .neq("food_items.category", "other");
 
     const counts = new Map<string, number>();
     for (const log of data || []) {

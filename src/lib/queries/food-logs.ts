@@ -36,9 +36,10 @@ export async function getRecentFoods(): Promise<
 
   const { data, error } = await supabase
     .from("food_logs")
-    .select("food_item_id, food_items(id, name, emoji, category, portion_description)")
+    .select("food_item_id, food_items!inner(id, name, emoji, category, portion_description)")
     .eq("user_id", user.id)
-    .gte("log_date", dateStr);
+    .gte("log_date", dateStr)
+    .neq("food_items.category", "other");
 
   if (error) throw error;
 
@@ -98,10 +99,11 @@ export async function getLoggedDatesForMonth(
 
   const { data, error } = await supabase
     .from("food_logs")
-    .select("log_date, portions")
+    .select("log_date, portions, food_items!inner(category)")
     .eq("user_id", user.id)
     .gte("log_date", startDate)
-    .lt("log_date", endDate);
+    .lt("log_date", endDate)
+    .neq("food_items.category", "other");
 
   if (error) throw error;
 

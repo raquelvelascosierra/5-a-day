@@ -1,6 +1,7 @@
 "use client";
 
 import type { FoodItem } from "@/types/database";
+import type { Nutrients } from "@/lib/utils/nutrition";
 import { FoodItemCard } from "./food-item-card";
 
 interface FoodItemGridProps {
@@ -10,6 +11,7 @@ interface FoodItemGridProps {
   onToggle: (itemId: string) => void;
   onLongPress?: (itemId: string) => void;
   onAddClick?: () => void;
+  nutrientMax?: Nutrients;
 }
 
 export function FoodItemGrid({
@@ -19,6 +21,7 @@ export function FoodItemGrid({
   onToggle,
   onLongPress,
   onAddClick,
+  nutrientMax,
 }: FoodItemGridProps) {
   if (items.length === 0 && !onAddClick) {
     return (
@@ -39,6 +42,7 @@ export function FoodItemGrid({
           isOptimistic={optimisticIds.has(item.id)}
           onToggle={onToggle}
           onLongPress={onLongPress}
+          nutrientMax={nutrientMax}
         />
       ))}
       {onAddClick && (

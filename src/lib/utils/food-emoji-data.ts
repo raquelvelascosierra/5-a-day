@@ -49,6 +49,24 @@ export const FOOD_EMOJIS: EmojiMetadata[] = [
   { emoji: "🥜", defaultColorGroup: "brown" },
   { emoji: "🧈", defaultColorGroup: "white" },
 
+  // Other foods
+  { emoji: "🍞", defaultColorGroup: "brown" },
+  { emoji: "🥣", defaultColorGroup: "brown" },
+  { emoji: "🍚", defaultColorGroup: "white" },
+  { emoji: "🌰", defaultColorGroup: "brown" },
+  { emoji: "🥚", defaultColorGroup: "white" },
+  { emoji: "🍗", defaultColorGroup: "brown" },
+  { emoji: "🥩", defaultColorGroup: "red" },
+  { emoji: "🐟", defaultColorGroup: "blue" },
+  { emoji: "🥛", defaultColorGroup: "white" },
+  { emoji: "🧀", defaultColorGroup: "yellow" },
+  { emoji: "🦐", defaultColorGroup: "red" },
+  { emoji: "🥫", defaultColorGroup: "red" },
+  { emoji: "🍝", defaultColorGroup: "yellow" },
+  { emoji: "🫓", defaultColorGroup: "white" },
+  { emoji: "🍘", defaultColorGroup: "brown" },
+  { emoji: "🍿", defaultColorGroup: "white" },
+
   // Generic shapes (for when no emoji matches)
   { emoji: "🔴", defaultColorGroup: "red" },
   { emoji: "🟠", defaultColorGroup: "orange" },

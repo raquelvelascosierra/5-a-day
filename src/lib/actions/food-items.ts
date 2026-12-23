@@ -2,14 +2,16 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
-import type { FoodItem } from "@/types/database";
+import type { FoodCategory, FoodItem } from "@/types/database";
 
 interface AddCustomFoodInput {
   name: string;
   emoji: string;
-  category: "fruit" | "vegetable" | "legume";
+  category: FoodCategory;
   color_group: string;
   portion_description: string;
+  fiber_g?: number;
+  protein_g?: number;
 }
 
 export async function addCustomFoodItem(
@@ -33,6 +35,12 @@ export async function addCustomFoodItem(
 
   if (!input.emoji) {
     return { error: "Please select an icon" };
+  }
+
+  for (const grams of [input.fiber_g, input.protein_g]) {
+    if (grams !== undefined && !(grams >= 0 && grams <= 100)) {
+      return { error: "Grams must be between 0 and 100" };
+    }
   }
 
   // Check for duplicates (same name + category for this user or globally)
@@ -68,6 +76,8 @@ export async function addCustomFoodItem(
       color_group: input.color_group,
       portion_description: input.portion_description,
       display_order: displayOrder,
+      fiber_g: input.fiber_g,
+      protein_g: input.protein_g,
       user_id: user.id,
       is_custom: true,
     })
