@@ -10,20 +10,27 @@ import {
   ResponsiveContainer,
   ReferenceArea,
 } from "recharts";
-import { TARGET_MAX, TARGET_MIN } from "@/lib/utils/constants";
-import type { DailyPortions } from "@/types/analysis";
+import type { TargetRange } from "@/lib/utils/constants";
+import type { DailyValue } from "@/types/analysis";
 
-interface PortionsLineChartProps {
-  data: DailyPortions[];
+interface DailyLineChartProps {
+  title: string;
+  data: DailyValue[];
+  /** What the values count, such as "portions" or "g". */
+  unit: string;
+  color: string;
+  /** Shades this range of values. */
+  range: TargetRange;
 }
 
-export function PortionsLineChart({ data }: PortionsLineChartProps) {
+export function DailyLineChart({ title, data, unit, color, range }: DailyLineChartProps) {
   return (
     <div className="rounded-2xl bg-white p-4 h-full flex flex-col">
       <div className="mb-3 flex items-baseline justify-between">
-        <h3 className="text-sm font-semibold">Daily Portions</h3>
+        <h3 className="text-sm font-semibold">{title}</h3>
         <span className="text-xs text-muted-foreground">
-          Shaded: {TARGET_MIN} to {TARGET_MAX}
+          Shaded: {range.min} to {range.max}
+          {unit === "g" && " g"}
         </span>
       </div>
       {data.length === 0 ? (
@@ -53,21 +60,21 @@ export function PortionsLineChart({ data }: PortionsLineChartProps) {
                   month: "short",
                 });
               }}
-              formatter={(value) => [`${value} portions`, "Portions"]}
+              formatter={(value) => [`${Math.round(Number(value) * 100) / 100} ${unit}`, title]}
             />
             <ReferenceArea
-              y1={TARGET_MIN}
-              y2={TARGET_MAX}
-              fill="#d6e5da"
-              fillOpacity={0.6}
+              y1={range.min}
+              y2={range.max}
+              fill={color}
+              fillOpacity={0.22}
               ifOverflow="extendDomain"
             />
             <Line
               type="monotone"
-              dataKey="portions"
-              stroke="#5f8a70"
+              dataKey="value"
+              stroke={color}
               strokeWidth={2}
-              dot={{ r: 3, fill: "#5f8a70" }}
+              dot={{ r: 3, fill: color }}
               activeDot={{ r: 5 }}
             />
           </LineChart>

@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChartColumn, Egg, Salad, Target, Wheat, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChartColumn, Salad, Target, type LucideIcon } from "lucide-react";
 import { FoodIcon } from "@/components/food-icon";
 import { TARGET_MIN } from "@/lib/utils/constants";
 import type { Insights } from "@/types/analysis";
@@ -13,7 +13,7 @@ export function InsightsPanel({ insights }: InsightsPanelProps) {
   return (
     <div className="rounded-2xl bg-white p-4 h-full">
       <h3 className="text-sm font-semibold mb-3">Insights</h3>
-      <div className="grid grid-cols-2 lg:grid-cols-none lg:grid-flow-col lg:auto-cols-fr gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <InsightCard
           icon={CalendarDays}
           label="Days Logged"
@@ -34,18 +34,6 @@ export function InsightsPanel({ insights }: InsightsPanelProps) {
           label={`Days With ${TARGET_MIN}+`}
           value={String(insights.daysOnTarget)}
         />
-        <InsightCard
-          icon={Wheat}
-          label="Fiber a Day"
-          value={`About ${Math.round(insights.fiberPerDay)} g`}
-        />
-        {insights.proteinPerDay !== null && (
-          <InsightCard
-            icon={Egg}
-            label="Protein a Day"
-            value={`About ${Math.round(insights.proteinPerDay)} g`}
-          />
-        )}
       </div>
       {insights.favoriteFoods.length > 0 && (
         <div className="mt-4">
@@ -70,7 +58,7 @@ export function InsightsPanel({ insights }: InsightsPanelProps) {
   );
 }
 
-function InsightCard({
+export function InsightCard({
   icon: Icon,
   label,
   value,

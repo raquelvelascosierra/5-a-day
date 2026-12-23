@@ -1,11 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { getHeatmapColor, getHeatmapScale, HEATMAP_UNLOGGED } from "@/lib/utils/colors";
+import { getHeatmapColor, HEATMAP_UNLOGGED, type HeatmapScale } from "@/lib/utils/colors";
 
 interface YearlyHeatmapProps {
-  portionsByDate: Map<string, number>;
+  valuesByDate: Map<string, number>;
+  /** Days to color in. A logged day with no value counts as 0. */
   loggedDays: Set<string>;
+  scale: HeatmapScale;
+  formatValue: (value: number) => string;
+  /** What a grey square means. */
+  emptyLabel?: string;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -30,41 +35,45 @@ function getPastMonths(todayStr: string): { year: number; month: number }[] {
 
 interface TooltipData {
   date: string;
-  portions: number | null;
+  value: number | null;
   x: number;
   y: number;
 }
 
-export function YearlyHeatmap({ portionsByDate, loggedDays }: YearlyHeatmapProps) {
+export function YearlyHeatmap({
+  valuesByDate,
+  loggedDays,
+  scale,
+  formatValue,
+  emptyLabel = "Not logged",
+}: YearlyHeatmapProps) {
   const todayStr = new Date().toISOString().split("T")[0];
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
 
   const months = useMemo(() => getPastMonths(todayStr), [todayStr]);
 
   const grid = useMemo(() => {
-    const rows: { day: number; cells: { date: string; portions: number | null; isFuture: boolean }[] }[] = [];
+    const rows: { day: number; cells: { date: string; value: number | null; isFuture: boolean }[] }[] = [];
 
     for (let day = 1; day <= 31; day++) {
-      const cells: { date: string; portions: number | null; isFuture: boolean }[] = [];
+      const cells: { date: string; value: number | null; isFuture: boolean }[] = [];
       for (const { year, month } of months) {
         const maxDays = daysInMonth(year, month);
         if (day > maxDays) {
-          cells.push({ date: "", portions: null, isFuture: false });
+          cells.push({ date: "", value: null, isFuture: false });
           continue;
         }
         const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
         const isFuture = dateStr > todayStr;
         const isLogged = loggedDays.has(dateStr);
-        const portions = isLogged ? (portionsByDate.get(dateStr) ?? 0) : null;
-        cells.push({ date: dateStr, portions, isFuture });
+        const value = isLogged ? (valuesByDate.get(dateStr) ?? 0) : null;
+        cells.push({ date: dateStr, value, isFuture });
       }
       rows.push({ day, cells });
     }
 
     return rows;
-  }, [portionsByDate, loggedDays, months, todayStr]);
-
-  const scale = getHeatmapScale();
+  }, [valuesByDate, loggedDays, months, todayStr]);
 
   return (
     <div className="rounded-2xl bg-white p-4 h-full flex flex-col relative">
@@ -108,9 +117,9 @@ export function YearlyHeatmap({ portionsByDate, loggedDays }: YearlyHeatmapProps
                     );
                   }
 
-                  const isLogged = cell.portions !== null;
+                  const isLogged = cell.value !== null;
                   const color = isLogged
-                    ? getHeatmapColor(cell.portions!)
+                    ? getHeatmapColor(cell.value!, scale)
                     : HEATMAP_UNLOGGED;
 
                   return (
@@ -123,7 +132,7 @@ export function YearlyHeatmap({ portionsByDate, loggedDays }: YearlyHeatmapProps
                           const parent = e.currentTarget.closest(".relative")!.getBoundingClientRect();
                           setTooltip({
                             date: cell.date,
-                            portions: cell.portions,
+                            value: cell.value,
                             x: rect.left - parent.left + rect.width / 2,
                             y: rect.top - parent.top - 4,
                           });
@@ -147,9 +156,9 @@ export function YearlyHeatmap({ portionsByDate, loggedDays }: YearlyHeatmapProps
         >
           <p className="font-medium">{formatDate(tooltip.date)}</p>
           <p className="text-gray-300">
-            {tooltip.portions !== null
-              ? `${tooltip.portions} portion${tooltip.portions !== 1 ? "s" : ""}`
-              : "Not logged"}
+            {tooltip.value !== null
+              ? formatValue(tooltip.value)
+              : emptyLabel}
           </p>
         </div>
       )}
@@ -158,10 +167,10 @@ export function YearlyHeatmap({ portionsByDate, loggedDays }: YearlyHeatmapProps
       <div className="flex items-center justify-center gap-3 mt-3 text-[10px] text-muted-foreground">
         <div className="flex items-center gap-1">
           <div className="h-3 w-3 rounded-[2px]" style={{ backgroundColor: HEATMAP_UNLOGGED }} />
-          <span>Not logged</span>
+          <span>{emptyLabel}</span>
         </div>
         <div className="flex items-center gap-0.5">
-          {scale.map((c, i) => (
+          {scale.colors.map((c, i) => (
             <div
               key={i}
               className="h-3 w-3 rounded-[2px]"
@@ -172,7 +181,9 @@ export function YearlyHeatmap({ portionsByDate, loggedDays }: YearlyHeatmapProps
         <div className="flex items-center gap-1">
           <span>0</span>
           <span>-</span>
-          <span>7+</span>
+          <span>
+            {scale.steps[scale.steps.length - 1]}+{scale.unit}
+          </span>
         </div>
       </div>
     </div>

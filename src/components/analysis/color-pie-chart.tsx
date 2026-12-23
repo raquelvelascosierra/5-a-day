@@ -51,7 +51,7 @@ export function ColorPieChart({ data }: ColorPieChartProps) {
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <div className="flex flex-col gap-2 shrink-0">
+          <div className="flex flex-col gap-2 shrink-0 lg:gap-0.5">
             {data.map((entry) => (
               <div key={entry.color} className="flex items-center gap-2 text-xs">
                 <div

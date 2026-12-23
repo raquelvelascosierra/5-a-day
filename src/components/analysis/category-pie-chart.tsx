@@ -7,14 +7,15 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { getCategoryColor } from "@/lib/utils/colors";
 import type { CategoryBreakdown } from "@/types/analysis";
 
 interface CategoryPieChartProps {
   data: CategoryBreakdown[];
+  /** What the counts are, such as "portions" or "g". */
+  unit: string;
 }
 
-export function CategoryPieChart({ data }: CategoryPieChartProps) {
+export function CategoryPieChart({ data, unit }: CategoryPieChartProps) {
   const total = data.reduce((sum, d) => sum + d.count, 0);
 
   return (
@@ -42,28 +43,31 @@ export function CategoryPieChart({ data }: CategoryPieChartProps) {
                   {data.map((entry) => (
                     <Cell
                       key={entry.category}
-                      fill={getCategoryColor(entry.category)}
+                      fill={entry.fill}
                     />
                   ))}
                 </Pie>
                 <Tooltip
                   formatter={(value, name) => [
-                    `${value} portions`,
-                    String(name).charAt(0).toUpperCase() + String(name).slice(1),
+                    `${value} ${unit}`,
+                    name,
                   ]}
                 />
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <div className="flex flex-col gap-2 shrink-0">
+          <div className="flex flex-col gap-1.5 shrink-0 lg:gap-1">
             {data.map((entry) => (
               <div key={entry.category} className="flex items-center gap-2 text-xs">
                 <div
                   className="h-3 w-3 rounded-sm shrink-0"
-                  style={{ backgroundColor: getCategoryColor(entry.category) }}
+                  style={{ backgroundColor: entry.fill }}
                 />
-                <span className="text-muted-foreground capitalize">{entry.category}</span>
-                <span className="font-medium">{entry.count}</span>
+                <span className="text-muted-foreground">{entry.category}</span>
+                <span className="font-medium">
+                  {entry.count}
+                  {unit === "g" && " g"}
+                </span>
               </div>
             ))}
           </div>

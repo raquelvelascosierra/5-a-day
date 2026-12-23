@@ -10,14 +10,19 @@ import {
   ResponsiveContainer,
   ReferenceArea,
 } from "recharts";
-import { TARGET_MAX, TARGET_MIN } from "@/lib/utils/constants";
+import type { TargetRange } from "@/lib/utils/constants";
 import type { WeekdayAverage } from "@/types/analysis";
 
 interface WeekdayBarChartProps {
   data: WeekdayAverage[];
+  /** What the values count, such as "portions" or "g". */
+  unit: string;
+  color: string;
+  /** Shades this range of values. */
+  range: TargetRange;
 }
 
-export function WeekdayBarChart({ data }: WeekdayBarChartProps) {
+export function WeekdayBarChart({ data, unit, color, range }: WeekdayBarChartProps) {
   return (
     <div className="rounded-2xl bg-white p-4 h-full flex flex-col">
       <h3 className="text-sm font-semibold mb-3">Average by Day of Week</h3>
@@ -33,18 +38,18 @@ export function WeekdayBarChart({ data }: WeekdayBarChartProps) {
             <YAxis tick={{ fontSize: 10 }} domain={[0, "auto"]} />
             <Tooltip
               formatter={(value) => [
-                `${Number(value).toFixed(1)} avg portions`,
+                `${Number(value).toFixed(1)} avg ${unit}`,
                 "Average",
               ]}
             />
             <ReferenceArea
-              y1={TARGET_MIN}
-              y2={TARGET_MAX}
-              fill="#d6e5da"
-              fillOpacity={0.6}
+              y1={range.min}
+              y2={range.max}
+              fill={color}
+              fillOpacity={0.22}
               ifOverflow="extendDomain"
             />
-            <Bar dataKey="average" fill="#a5c4ae" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="average" fill={color} radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       )}

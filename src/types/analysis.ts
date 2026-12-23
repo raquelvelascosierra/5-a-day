@@ -3,9 +3,9 @@ export interface HeatmapValue {
   count: number;
 }
 
-export interface DailyPortions {
+export interface DailyValue {
   date: string;
-  portions: number;
+  value: number;
 }
 
 export interface WeekdayAverage {
@@ -16,6 +16,7 @@ export interface WeekdayAverage {
 export interface CategoryBreakdown {
   category: string;
   count: number;
+  fill: string;
 }
 
 export interface ColorBreakdown {
@@ -31,10 +32,37 @@ export interface Insights {
   daysOnTarget: number;
   favoriteFoods: { name: string; emoji: string; count: number }[];
   bestDay: string;
-  /** Estimated grams on an average day with food logged. */
-  fiberPerDay: number;
-  /** Null until something from the Other tab is logged, since fruit and veg have little. */
-  proteinPerDay: number | null;
+}
+
+export interface NutrientSource {
+  name: string;
+  emoji: string;
+  grams: number;
+}
+
+/** Two foods often logged on the same day. */
+export interface FoodPair {
+  foods: [PairedFood, PairedFood];
+  days: number;
+}
+
+export interface PairedFood {
+  id: string;
+  name: string;
+  emoji: string;
+}
+
+/** Estimated grams of one nutrient over a range of days. */
+export interface NutrientAnalysis {
+  /** One entry per logged day, including days logged with nothing. */
+  daily: DailyValue[];
+  average: number;
+  highest: number;
+  weekdays: WeekdayAverage[];
+  /** The foods that added the most, highest first. */
+  sources: NutrientSource[];
+  /** Grams from each kind of food, highest first. */
+  groups: CategoryBreakdown[];
 }
 
 export type DateRange = "1w" | "2w" | "4w" | "3m" | "6m" | "1y";
