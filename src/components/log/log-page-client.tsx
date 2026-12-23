@@ -7,16 +7,17 @@ import { toggleFoodLog, toggleDayLogged, updateFoodLogPortions } from "@/lib/act
 import { today } from "@/lib/utils/dates";
 import { Button } from "@/components/ui/button";
 import { FoodIcon } from "@/components/food-icon";
+import { AmountPicker } from "./amount-picker";
 import { DateHeader } from "./date-header";
 import { ProgressRing } from "./progress-ring";
 import { CommonRecentSection } from "./common-recent-section";
 import { FoodCategoryTabs } from "./food-category-tabs";
-import { ServingWeight } from "./serving-weight";
 import { MiniCalendar } from "./mini-calendar";
 import { FoodSearchInput } from "./food-search-input";
 import { AddFoodSheet } from "./add-food-sheet";
 import { LEGUME_DAILY_MAX } from "@/lib/utils/constants";
 import { countsAsPortion, sumNutrients } from "@/lib/utils/nutrition";
+import { describeServings } from "@/lib/utils/servings";
 import type { FoodCategory, FoodItem, FoodLogWithItem } from "@/types/database";
 
 interface RecentFood {
@@ -39,20 +40,6 @@ interface LogPageClientProps {
   initialOtherFoodCounts: Record<string, number>;
   initialDayLogged: boolean;
 }
-
-const PORTION_OPTIONS = [
-  { value: 0.25, label: "¼" },
-  { value: 0.5, label: "½" },
-  { value: 0.75, label: "¾" },
-  { value: 1, label: "1" },
-];
-
-const SERVING_OPTIONS = [
-  { value: 0.5, label: "½" },
-  { value: 1, label: "1" },
-  { value: 1.5, label: "1½" },
-  { value: 2, label: "2" },
-];
 
 function toastIcon(food?: FoodItem) {
   return food && <FoodIcon emoji={food.emoji} name={food.name} className="size-5 text-base" />;
@@ -151,8 +138,20 @@ export function LogPageClient({
     return !foodItem || countsAsPortion(foodItem);
   };
 
-  const handleToggle = (foodItemId: string) => {
-    setOptimisticIds((prev) => new Set([...prev, foodItemId]));
+  /** The card a food is shown on, which for a kind is the food it belongs to. */
+  const getCardId = (foodItemId: string) =>
+    allFoodItems.find((f) => f.id === foodItemId)?.parent_id ?? foodItemId;
+
+  const handleToggle = (cardId: string) => {
+    const logged = optimisticLogs.filter((l) => getCardId(l.food_item_id) === cardId);
+    // With more than one kind logged, let the picker say which to change
+    if (logged.length > 1) setPortionPickerItem(cardId);
+    else toggleLog(logged[0]?.food_item_id ?? cardId);
+  };
+
+  const toggleLog = (foodItemId: string) => {
+    const cardId = getCardId(foodItemId);
+    setOptimisticIds((prev) => new Set([...prev, cardId]));
 
     startTransition(async () => {
       addOptimistic(foodItemId);
@@ -173,7 +172,7 @@ export function LogPageClient({
       await fetchLogs(date);
       setOptimisticIds((prev) => {
         const next = new Set(prev);
-        next.delete(foodItemId);
+        next.delete(cardId);
         return next;
       });
     });
@@ -207,12 +206,19 @@ export function LogPageClient({
         portions,
         isPortionFood(foodItemId)
       );
+      // Naming the kind replaces a quick tap on the card, so it isn't counted twice
+      const cardId = getCardId(foodItemId);
+      if (!result.error && cardId !== foodItemId && loggedItems.has(cardId)) {
+        await toggleFoodLog(cardId, date, false);
+      }
       if (result.error) {
         toast.error(result.error);
       } else {
         const foodItem = allFoodItems.find((f) => f.id === foodItemId);
-        const unit = isPortionFood(foodItemId) ? "portion" : "serving";
-        const label = `${portions} ${unit}${portions > 1 ? "s" : ""}`;
+        const label =
+          foodItem && !countsAsPortion(foodItem)
+            ? describeServings(foodItem, portions)
+            : `${portions} portion${portions > 1 ? "s" : ""}`;
         toast.success(`${foodItem?.name} → ${label}`, { icon: toastIcon(foodItem) });
       }
       await fetchLogs(date);
@@ -232,6 +238,18 @@ export function LogPageClient({
   const loggedItems = new Map<string, number>();
   for (const l of optimisticLogs) {
     loggedItems.set(l.food_item_id, l.portions);
+  }
+
+  // The same by card, adding up the kinds of each food
+  const loggedCards = new Map<string, number>();
+  const loggedKinds = new Map<string, string>();
+  for (const { food_item_id, portions, food_items } of optimisticLogs) {
+    const cardId = food_items.parent_id ?? food_item_id;
+    loggedCards.set(cardId, (loggedCards.get(cardId) ?? 0) + portions);
+    if (food_items.parent_id) {
+      const names = loggedKinds.get(cardId);
+      loggedKinds.set(cardId, names ? `${names}, ${food_items.name}` : food_items.name);
+    }
   }
 
   // Calculate portions, counting legumes only up to the daily maximum
@@ -257,14 +275,7 @@ export function LogPageClient({
     </Button>
   );
 
-  // Portion picker item info
-  const pickerFoodItem = portionPickerItem
-    ? allFoodItems.find((f) => f.id === portionPickerItem)
-    : null;
-  const pickerIsPortion = !pickerFoodItem || countsAsPortion(pickerFoodItem);
-  const pickerCurrentPortions = portionPickerItem
-    ? loggedItems.get(portionPickerItem) ?? 1
-    : 1;
+  const pickerFoodItem = allFoodItems.find((f) => f.id === portionPickerItem);
 
   return (
     <>
@@ -281,7 +292,8 @@ export function LogPageClient({
         />
         <FoodCategoryTabs
           foodItems={allFoodItems}
-          loggedItems={loggedItems}
+          loggedItems={loggedCards}
+          loggedKinds={loggedKinds}
           optimisticIds={optimisticIds}
           otherFoodCounts={otherFoodCounts}
           onToggle={handleToggle}
@@ -312,7 +324,8 @@ export function LogPageClient({
           <FoodSearchInput value={searchQuery} onChange={setSearchQuery} />
           <FoodCategoryTabs
             foodItems={allFoodItems}
-            loggedItems={loggedItems}
+            loggedItems={loggedCards}
+            loggedKinds={loggedKinds}
             optimisticIds={optimisticIds}
             otherFoodCounts={otherFoodCounts}
             onToggle={handleToggle}
@@ -323,53 +336,19 @@ export function LogPageClient({
         </div>
       </div>
 
-      {/* Portion Picker Overlay */}
-      {portionPickerItem && pickerFoodItem && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-green-800/40"
-          onClick={() => setPortionPickerItem(null)}
-        >
-          <div
-            className="bg-white rounded-2xl shadow-xl p-5 w-64 space-y-3"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="text-center">
-              <FoodIcon
-                emoji={pickerFoodItem.emoji}
-                name={pickerFoodItem.name}
-                className="mx-auto size-14 text-4xl"
-              />
-              <p className="text-sm font-medium mt-1">{pickerFoodItem.name}</p>
-              <p className="text-xs text-muted-foreground">
-                {pickerIsPortion
-                  ? "Adjust portion size"
-                  : `How many servings? (${pickerFoodItem.portion_description})`}
-              </p>
-            </div>
-            <div className="grid grid-cols-4 gap-2">
-              {(pickerIsPortion ? PORTION_OPTIONS : SERVING_OPTIONS).map((opt) => (
-                <button
-                  key={opt.value}
-                  onClick={() => handleUpdatePortions(portionPickerItem, opt.value)}
-                  className={`rounded-xl py-2.5 text-sm font-semibold border-2 transition-all ${
-                    pickerCurrentPortions === opt.value
-                      ? "border-green-500 bg-green-100 text-green-800"
-                      : "border-gray-200 bg-white text-gray-700 hover:border-green-300"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            <ServingWeight item={pickerFoodItem} />
-            <button
-              onClick={() => setPortionPickerItem(null)}
-              className="w-full text-xs text-muted-foreground hover:text-gray-600 pt-1"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
+      {pickerFoodItem && (
+        <AmountPicker
+          key={pickerFoodItem.id}
+          item={pickerFoodItem}
+          kinds={allFoodItems.filter((f) => f.parent_id === pickerFoodItem.id)}
+          loggedItems={loggedItems}
+          onPick={handleUpdatePortions}
+          onRemove={(foodItemId) => {
+            setPortionPickerItem(null);
+            toggleLog(foodItemId);
+          }}
+          onClose={() => setPortionPickerItem(null)}
+        />
       )}
 
       {/* Add Food Sheet */}

@@ -16,6 +16,8 @@ export interface FoodItem {
   weight?: string | null;
   /** The same serving before cooking, for foods where the weight changes. */
   uncooked_weight?: string | null;
+  /** Set on a kind of another food, such as chicken breast under Chicken. */
+  parent_id?: string | null;
   user_id?: string | null;
   is_custom?: boolean;
 }

@@ -7,6 +7,8 @@ import { FoodItemCard } from "./food-item-card";
 interface FoodItemGridProps {
   items: FoodItem[];
   loggedItems: Map<string, number>;
+  /** Names of the logged kinds of each food. */
+  loggedKinds?: Map<string, string>;
   optimisticIds: Set<string>;
   onToggle: (itemId: string) => void;
   onLongPress?: (itemId: string) => void;
@@ -17,6 +19,7 @@ interface FoodItemGridProps {
 export function FoodItemGrid({
   items,
   loggedItems,
+  loggedKinds,
   optimisticIds,
   onToggle,
   onLongPress,
@@ -39,6 +42,7 @@ export function FoodItemGrid({
           item={item}
           isLogged={loggedItems.has(item.id)}
           portions={loggedItems.get(item.id)}
+          loggedKinds={loggedKinds?.get(item.id)}
           isOptimistic={optimisticIds.has(item.id)}
           onToggle={onToggle}
           onLongPress={onLongPress}

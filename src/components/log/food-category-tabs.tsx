@@ -10,6 +10,7 @@ import type { FoodCategory, FoodItem } from "@/types/database";
 interface FoodCategoryTabsProps {
   foodItems: FoodItem[];
   loggedItems: Map<string, number>;
+  loggedKinds: Map<string, string>;
   optimisticIds: Set<string>;
   /** How often each Other food was logged lately. */
   otherFoodCounts: Record<string, number>;
@@ -35,6 +36,7 @@ const OTHER_GROUPS: {
 export function FoodCategoryTabs({
   foodItems,
   loggedItems,
+  loggedKinds,
   optimisticIds,
   otherFoodCounts,
   onToggle,
@@ -44,15 +46,20 @@ export function FoodCategoryTabs({
 }: FoodCategoryTabsProps) {
   const query = searchQuery?.toLowerCase().trim() ?? "";
 
+  // Kinds stay off the grid, but searching for one finds the food it belongs to
+  const withKinds = (card: FoodItem) =>
+    foodItems.filter((i) => i.id === card.id || i.parent_id === card.id);
+  const cards = foodItems.filter((i) => !i.parent_id);
   const filtered = query
-    ? foodItems.filter((i) => i.name.toLowerCase().includes(query))
-    : foodItems;
+    ? cards.filter((card) => withKinds(card).some((i) => i.name.toLowerCase().includes(query)))
+    : cards;
 
   const fruits = filtered.filter((i) => i.category === "fruit").sort((a, b) => a.name.localeCompare(b.name));
   const vegetables = filtered.filter((i) => i.category === "vegetable").sort((a, b) => a.name.localeCompare(b.name));
   const legumes = filtered.filter((i) => i.category === "legume").sort((a, b) => a.name.localeCompare(b.name));
   const others = filtered.filter((i) => i.category === "other");
-  const timesLogged = (item: FoodItem) => otherFoodCounts[item.id] ?? 0;
+  const timesLogged = (item: FoodItem) =>
+    withKinds(item).reduce((sum, i) => sum + (otherFoodCounts[i.id] ?? 0), 0);
   // Most logged first, then the most fiber or protein
   const otherGroups = OTHER_GROUPS.map((group) => ({
     ...group,
@@ -67,7 +74,7 @@ export function FoodCategoryTabs({
   })).filter((group) => group.items.length > 0);
 
   // Scale the bars to every food in the tab, so searching doesn't change them
-  const allOthers = foodItems.filter((i) => i.category === "other");
+  const allOthers = cards.filter((i) => i.category === "other");
   const nutrientMax = {
     fiber: Math.max(0, ...allOthers.map((i) => i.fiber_g ?? 0)),
     protein: Math.max(0, ...allOthers.map((i) => i.protein_g ?? 0)),
@@ -146,6 +153,7 @@ export function FoodCategoryTabs({
             <FoodItemGrid
               items={group.items}
               loggedItems={loggedItems}
+              loggedKinds={loggedKinds}
               optimisticIds={optimisticIds}
               onToggle={onToggle}
               onLongPress={onLongPress}
