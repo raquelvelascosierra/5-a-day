@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { subDays, toDateString } from "@/lib/utils/dates";
 import type { FoodLogWithItem } from "@/types/database";
 
 export async function getLogsForDate(date: string): Promise<FoodLogWithItem[]> {
@@ -61,6 +62,31 @@ export async function getRecentFoods(): Promise<
   return Array.from(counts.values())
     .sort((a, b) => b.count - a.count)
     .slice(0, 10);
+}
+
+/** How many of the last 90 days each food in the Other tab was logged on. */
+export async function getOtherFoodCounts(): Promise<Record<string, number>> {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return {};
+
+  const { data, error } = await supabase
+    .from("food_logs")
+    .select("food_item_id, food_items!inner(category)")
+    .eq("user_id", user.id)
+    .gte("log_date", toDateString(subDays(new Date(), 90)))
+    .eq("food_items.category", "other");
+
+  if (error) throw error;
+
+  const counts: Record<string, number> = {};
+  for (const { food_item_id } of data || []) {
+    counts[food_item_id] = (counts[food_item_id] ?? 0) + 1;
+  }
+  return counts;
 }
 
 export async function isDayLogged(date: string): Promise<boolean> {

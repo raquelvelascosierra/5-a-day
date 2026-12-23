@@ -36,6 +36,7 @@ interface LogPageClientProps {
   foodItems: FoodItem[];
   initialLogs: FoodLogWithItem[];
   recentFoods: RecentFood[];
+  initialOtherFoodCounts: Record<string, number>;
   initialDayLogged: boolean;
 }
 
@@ -62,10 +63,13 @@ export function LogPageClient({
   foodItems,
   initialLogs,
   recentFoods,
+  initialOtherFoodCounts,
   initialDayLogged,
 }: LogPageClientProps) {
   const [date, setDate] = useState(initialDate);
   const [allFoodItems, setAllFoodItems] = useState(foodItems);
+  // Kept from the first load, so cards don't move around while you're tapping
+  const [otherFoodCounts] = useState(initialOtherFoodCounts);
   const [logs, setLogs] = useState(initialLogs);
   const [dayLogged, setDayLogged] = useState(initialDayLogged);
   const [searchQuery, setSearchQuery] = useState("");
@@ -267,7 +271,7 @@ export function LogPageClient({
       {/* Mobile layout */}
       <div className="space-y-4 lg:hidden">
         <DateHeader date={date} onDateChange={handleDateChange} />
-        <ProgressRing portions={totalPortions} legumeCapped={effectivePortions} />
+        <ProgressRing portions={totalPortions} legumeCapped={effectivePortions} nutrients={nutrients} />
         {zeroPortionButton}
         <CommonRecentSection
           recentFoods={recentFoods}
@@ -279,7 +283,7 @@ export function LogPageClient({
           foodItems={allFoodItems}
           loggedItems={loggedItems}
           optimisticIds={optimisticIds}
-          nutrients={nutrients}
+          otherFoodCounts={otherFoodCounts}
           onToggle={handleToggle}
           onLongPress={handleLongPress}
           onAddClick={handleAddClick}
@@ -292,7 +296,7 @@ export function LogPageClient({
         {/* Left sidebar */}
         <div className="w-72 shrink-0 flex flex-col gap-4">
           <DateHeader date={date} onDateChange={handleDateChange} />
-          <ProgressRing portions={totalPortions} legumeCapped={effectivePortions} />
+          <ProgressRing portions={totalPortions} legumeCapped={effectivePortions} nutrients={nutrients} />
           {zeroPortionButton}
           <MiniCalendar selectedDate={date} onDateSelect={handleDateChange} />
         </div>
@@ -310,7 +314,7 @@ export function LogPageClient({
             foodItems={allFoodItems}
             loggedItems={loggedItems}
             optimisticIds={optimisticIds}
-            nutrients={nutrients}
+            otherFoodCounts={otherFoodCounts}
             onToggle={handleToggle}
             onLongPress={handleLongPress}
             onAddClick={handleAddClick}

@@ -2,6 +2,13 @@
 export const TARGET_MIN = 3;
 export const TARGET_MAX = 5;
 
+/** What fills the fiber and protein circles: the FDA daily values, in grams. */
+export const FIBER_DAILY_VALUE = 28;
+export const PROTEIN_DAILY_VALUE = 50;
+
+export const FIBER_COLOR = "#6f88b8";
+export const PROTEIN_COLOR = "#dba968";
+
 /** Legume portions that count each day. The NHS counts 1; this app counts 2. */
 export const LEGUME_DAILY_MAX = 2;
 

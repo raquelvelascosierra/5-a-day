@@ -33,6 +33,16 @@ export function sumNutrients(
   return total;
 }
 
+/** Grams in one portion that make a fruit, veg or legume stand out. */
+const GOOD_SOURCE: Nutrients = { fiber: 2.5, protein: 5 };
+
+export function isGoodSource(item: NutrientSource): { fiber: boolean; protein: boolean } {
+  return {
+    fiber: (item.fiber_g ?? 0) >= GOOD_SOURCE.fiber,
+    protein: (item.protein_g ?? 0) >= GOOD_SOURCE.protein,
+  };
+}
+
 export type OtherFoodGroup = "fiber" | "protein" | "lowFiber";
 
 /** Sorts foods in the Other tab into groups by their estimates. */

@@ -1,17 +1,18 @@
 "use client";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { GoodSourceKey } from "./good-source-dots";
 import { FoodItemGrid } from "./food-item-grid";
 import { LEGUME_DAILY_MAX } from "@/lib/utils/constants";
-import { getOtherFoodGroup, type Nutrients, type OtherFoodGroup } from "@/lib/utils/nutrition";
+import { getOtherFoodGroup, type OtherFoodGroup } from "@/lib/utils/nutrition";
 import type { FoodCategory, FoodItem } from "@/types/database";
 
 interface FoodCategoryTabsProps {
   foodItems: FoodItem[];
   loggedItems: Map<string, number>;
   optimisticIds: Set<string>;
-  /** Estimated totals for everything logged on the selected day. */
-  nutrients: Nutrients;
+  /** How often each Other food was logged lately. */
+  otherFoodCounts: Record<string, number>;
   onToggle: (itemId: string) => void;
   onLongPress?: (itemId: string) => void;
   onAddClick?: (category: FoodCategory) => void;
@@ -35,7 +36,7 @@ export function FoodCategoryTabs({
   foodItems,
   loggedItems,
   optimisticIds,
-  nutrients,
+  otherFoodCounts,
   onToggle,
   onLongPress,
   onAddClick,
@@ -51,11 +52,18 @@ export function FoodCategoryTabs({
   const vegetables = filtered.filter((i) => i.category === "vegetable").sort((a, b) => a.name.localeCompare(b.name));
   const legumes = filtered.filter((i) => i.category === "legume").sort((a, b) => a.name.localeCompare(b.name));
   const others = filtered.filter((i) => i.category === "other");
+  const timesLogged = (item: FoodItem) => otherFoodCounts[item.id] ?? 0;
+  // Most logged first, then the most fiber or protein
   const otherGroups = OTHER_GROUPS.map((group) => ({
     ...group,
     items: others
       .filter((i) => getOtherFoodGroup(i) === group.id)
-      .sort((a, b) => (b[group.sortBy] ?? 0) - (a[group.sortBy] ?? 0) || a.name.localeCompare(b.name)),
+      .sort(
+        (a, b) =>
+          timesLogged(b) - timesLogged(a) ||
+          (b[group.sortBy] ?? 0) - (a[group.sortBy] ?? 0) ||
+          a.name.localeCompare(b.name)
+      ),
   })).filter((group) => group.items.length > 0);
 
   // Scale the bars to every food in the tab, so searching doesn't change them
@@ -85,6 +93,7 @@ export function FoodCategoryTabs({
         {query && fruits.length === 0 && (
           <p className="text-center text-sm text-muted-foreground py-4">No results for &ldquo;{searchQuery}&rdquo;</p>
         )}
+        <GoodSourceKey items={fruits} />
         <FoodItemGrid
           items={fruits}
           loggedItems={loggedItems}
@@ -98,6 +107,7 @@ export function FoodCategoryTabs({
         {query && vegetables.length === 0 && (
           <p className="text-center text-sm text-muted-foreground py-4">No results for &ldquo;{searchQuery}&rdquo;</p>
         )}
+        <GoodSourceKey items={vegetables} />
         <FoodItemGrid
           items={vegetables}
           loggedItems={loggedItems}
@@ -116,6 +126,7 @@ export function FoodCategoryTabs({
         {query && legumes.length === 0 && (
           <p className="text-center text-sm text-muted-foreground py-4">No results for &ldquo;{searchQuery}&rdquo;</p>
         )}
+        <GoodSourceKey items={legumes} />
         <FoodItemGrid
           items={legumes}
           loggedItems={loggedItems}
@@ -126,14 +137,6 @@ export function FoodCategoryTabs({
         />
       </TabsContent>
       <TabsContent value="other" className="mt-3 space-y-4">
-        <div className="rounded-2xl bg-white px-4 py-3">
-          <p className="text-sm font-medium text-gray-900">
-            About {Math.round(nutrients.fiber)} g fiber and {Math.round(nutrients.protein)} g protein
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            A rough estimate from everything logged this day. The foods below don&apos;t count toward your portions. Palms, fists and thumbs are the size of your own.
-          </p>
-        </div>
         {query && others.length === 0 && (
           <p className="text-center text-sm text-muted-foreground py-4">No results for &ldquo;{searchQuery}&rdquo;</p>
         )}

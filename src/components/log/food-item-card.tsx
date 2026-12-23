@@ -4,6 +4,7 @@ import { useRef, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { FoodIcon } from "@/components/food-icon";
 import type { Nutrients } from "@/lib/utils/nutrition";
+import { GoodSourceDots } from "./good-source-dots";
 import { NutrientBars } from "./nutrient-bars";
 import type { FoodItem } from "@/types/database";
 
@@ -116,7 +117,11 @@ export function FoodItemCard({
       <span className="relative text-[11px] text-muted-foreground text-center leading-tight">
         {item.portion_description}
       </span>
-      {nutrientMax && <NutrientBars item={item} max={nutrientMax} />}
+      {nutrientMax ? (
+        <NutrientBars item={item} max={nutrientMax} />
+      ) : (
+        <GoodSourceDots item={item} />
+      )}
       {amountText && (
         <span className="absolute top-1 right-1.5 text-xs font-bold text-white bg-green-600 rounded-full min-w-5 px-1 h-5 flex items-center justify-center">
           {amountText}

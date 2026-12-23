@@ -1,3 +1,4 @@
+import { FIBER_COLOR, PROTEIN_COLOR } from "@/lib/utils/constants";
 import type { FoodItem } from "@/types/database";
 import type { Nutrients } from "@/lib/utils/nutrition";
 
@@ -14,8 +15,8 @@ interface NutrientBarsProps {
 /** Fiber and protein in one serving, as bars that compare across cards. */
 export function NutrientBars({ item, max }: NutrientBarsProps) {
   const rows = [
-    { label: "Fiber", grams: item.fiber_g ?? 0, max: max.fiber, color: "bg-green-500" },
-    { label: "Protein", grams: item.protein_g ?? 0, max: max.protein, color: "bg-amber-400" },
+    { label: "Fiber", grams: item.fiber_g ?? 0, max: max.fiber, color: FIBER_COLOR },
+    { label: "Protein", grams: item.protein_g ?? 0, max: max.protein, color: PROTEIN_COLOR },
   ];
 
   return (
@@ -28,8 +29,11 @@ export function NutrientBars({ item, max }: NutrientBarsProps) {
           </span>
           <span className="mt-0.5 block h-1 overflow-hidden rounded-full bg-gray-200">
             <span
-              className={`block h-full rounded-full ${row.color}`}
-              style={{ width: `${row.max > 0 ? (row.grams / row.max) * 100 : 0}%` }}
+              className="block h-full rounded-full"
+              style={{
+                width: `${row.max > 0 ? (row.grams / row.max) * 100 : 0}%`,
+                backgroundColor: row.color,
+              }}
             />
           </span>
         </span>
