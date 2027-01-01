@@ -647,6 +647,15 @@ export const ICONS = {
     shape(circle(24, 22, 20, 14), "#F2DFB0"),
     line("M14 17C17 15 20 15 23 16M27 25C30 27 33 27 36 25M13 26C15 28 18 28 20 27", "#C08D47", 2.4),
   ],
+  pancakes: [
+    shape("M5 31V35C5 40 13 43 24 43C35 43 43 40 43 35V31Z", "#B97F3E"),
+    shape(circle(24, 31, 19, 8), "#E3B873"),
+    shape("M6 23V27C6 32 14 35 24 35C34 35 42 32 42 27V23Z", "#B97F3E"),
+    shape(circle(24, 23, 18, 8), "#E3B873"),
+    shape("M7 15V19C7 24 14 27 24 27C34 27 41 24 41 19V15Z", "#B97F3E"),
+    shape(circle(24, 15, 17, 8), "#DDA95C"),
+    shape("M18 13L25 10L31 13V16L24 19L18 16Z", "#F8E6A0"),
+  ],
   crackers: [
     shape("M17 6H43V32H17Z", "#CFA66B"),
     shape("M5 16H31V42H5Z", "#EBCB94"),
@@ -773,6 +782,7 @@ const ICON_BY_FOOD: Record<string, IconName> = {
   "pork chop": "pork",
   "pulled pork": "pork",
   "pork sausage": "pork",
+  "sausage patties": "pork",
   bacon: "pork",
   ham: "pork",
   "deli meat": "deliMeat",
@@ -794,6 +804,7 @@ const ICON_BY_FOOD: Record<string, IconName> = {
   "tortilla chips": "tortillaChips",
   "grits/polenta": "grits",
   arepa: "arepa",
+  pancakes: "pancakes",
   crackers: "crackers",
 };
 

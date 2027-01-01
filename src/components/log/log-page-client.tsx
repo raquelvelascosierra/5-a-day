@@ -8,6 +8,7 @@ import { today } from "@/lib/utils/dates";
 import { Button } from "@/components/ui/button";
 import { FoodIcon } from "@/components/food-icon";
 import { AmountPicker } from "./amount-picker";
+import { KindsPicker } from "./kinds-picker";
 import { DateHeader } from "./date-header";
 import { ProgressRing } from "./progress-ring";
 import { CommonRecentSection } from "./common-recent-section";
@@ -206,11 +207,6 @@ export function LogPageClient({
         portions,
         isPortionFood(foodItemId)
       );
-      // Naming the kind replaces a quick tap on the card, so it isn't counted twice
-      const cardId = getCardId(foodItemId);
-      if (!result.error && cardId !== foodItemId && loggedItems.has(cardId)) {
-        await toggleFoodLog(cardId, date, false);
-      }
       if (result.error) {
         toast.error(result.error);
       } else {
@@ -222,6 +218,36 @@ export function LogPageClient({
         toast.success(`${foodItem?.name} → ${label}`, { icon: toastIcon(foodItem) });
       }
       await fetchLogs(date);
+    });
+  };
+
+  /** Saves the amounts changed in the kinds list, where 0 takes a food off the day. */
+  const handleSaveKinds = (cardId: string, changes: Map<string, number>) => {
+    setPortionPickerItem(null);
+    if (changes.size === 0) return;
+    setOptimisticIds((prev) => new Set([...prev, cardId]));
+
+    startTransition(async () => {
+      let error: string | undefined;
+      for (const [foodItemId, servings] of changes) {
+        const marksDay = isPortionFood(foodItemId);
+        const result =
+          servings > 0
+            ? await updateFoodLogPortions(foodItemId, date, servings, marksDay)
+            : await toggleFoodLog(foodItemId, date, marksDay);
+        error ??= result.error;
+      }
+
+      const foodItem = allFoodItems.find((f) => f.id === cardId);
+      if (error) toast.error(error);
+      else toast.success(`Updated ${foodItem?.name}`, { icon: toastIcon(foodItem) });
+
+      await fetchLogs(date);
+      setOptimisticIds((prev) => {
+        const next = new Set(prev);
+        next.delete(cardId);
+        return next;
+      });
     });
   };
 
@@ -276,6 +302,9 @@ export function LogPageClient({
   );
 
   const pickerFoodItem = allFoodItems.find((f) => f.id === portionPickerItem);
+  const pickerKinds = allFoodItems.filter(
+    (f) => f.parent_id && f.parent_id === pickerFoodItem?.id
+  );
 
   return (
     <>
@@ -336,17 +365,21 @@ export function LogPageClient({
         </div>
       </div>
 
-      {pickerFoodItem && (
-        <AmountPicker
+      {pickerFoodItem && pickerKinds.length > 0 && (
+        <KindsPicker
           key={pickerFoodItem.id}
           item={pickerFoodItem}
-          kinds={allFoodItems.filter((f) => f.parent_id === pickerFoodItem.id)}
+          kinds={pickerKinds}
           loggedItems={loggedItems}
-          onPick={handleUpdatePortions}
-          onRemove={(foodItemId) => {
-            setPortionPickerItem(null);
-            toggleLog(foodItemId);
-          }}
+          onSave={(changes) => handleSaveKinds(pickerFoodItem.id, changes)}
+          onClose={() => setPortionPickerItem(null)}
+        />
+      )}
+      {pickerFoodItem && pickerKinds.length === 0 && (
+        <AmountPicker
+          item={pickerFoodItem}
+          loggedAmount={loggedItems.get(pickerFoodItem.id)}
+          onPick={(amount) => handleUpdatePortions(pickerFoodItem.id, amount)}
           onClose={() => setPortionPickerItem(null)}
         />
       )}

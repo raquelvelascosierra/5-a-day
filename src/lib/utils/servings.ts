@@ -10,7 +10,7 @@ export function formatAmount(amount: number): string {
   return whole > 0 ? `${whole}${fraction}` : fraction;
 }
 
-export const SERVING_AMOUNTS = [0.5, 1, 1.5, 2];
+export const SERVING_AMOUNTS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4];
 
 /**
  * For a food that's counted, such as "8 large shrimp", gives the number in one
