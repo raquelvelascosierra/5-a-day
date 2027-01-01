@@ -636,6 +636,17 @@ export const ICONS = {
     shape(circle(24, 24, 17.5), "#F1DDB6"),
     shape(dots([[17, 17], [30, 15], [24, 25], [14, 28], [33, 29], [22, 35]], 2.2, 1.7), "#CFA66B"),
   ],
+  tortillaChips: [
+    shape("M29 5C31 3 33 4 34 6L45 27C46 30 44 32 41 31L18 25C15 24 15 21 17 19Z", "#D3A052"),
+    shape("M16 14C18 12 20 12 21 15L33 39C34 42 32 44 29 43L5 38C2 37 2 34 4 32Z", "#EBC577"),
+    shape(dots([[17, 22], [14, 31], [22, 30], [26, 38], [33, 13], [37, 23]], 1.5), "#B98440"),
+  ],
+  grits: bowl("#F0D383", "#E3BC5C"),
+  arepa: [
+    shape("M4 24V29C4 37 13 42 24 42C35 42 44 37 44 29V24Z", "#CF9F57"),
+    shape(circle(24, 22, 20, 14), "#F2DFB0"),
+    line("M14 17C17 15 20 15 23 16M27 25C30 27 33 27 36 25M13 26C15 28 18 28 20 27", "#C08D47", 2.4),
+  ],
   crackers: [
     shape("M17 6H43V32H17Z", "#CFA66B"),
     shape("M5 16H31V42H5Z", "#EBCB94"),
@@ -780,6 +791,9 @@ const ICON_BY_FOOD: Record<string, IconName> = {
   "white rice": "whiteRice",
   "white toast": "whiteToast",
   "flour tortilla": "tortilla",
+  "tortilla chips": "tortillaChips",
+  "grits/polenta": "grits",
+  arepa: "arepa",
   crackers: "crackers",
 };
 

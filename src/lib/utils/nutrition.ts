@@ -81,7 +81,7 @@ const FOOD_GROUP_WORDS: [FoodGroup, RegExp][] = [
   ["nut", /\b(nuts?|\w+nuts?|almonds?|pistachios?|cashews?|pecans?|seeds?|chia|flax|tahini)\b/i],
   [
     "starch",
-    /\b(bread|toast|bagels?|pitas?|naan|wraps?|tortillas?|crackers?|cereal|granola|muesli|oats?|oatmeal|porridge|pasta|spaghetti|noodles?|rice|quinoa|couscous|bulgur|barley|farro|polenta|popcorn|potato(es)?|gnocchi)\b/i,
+    /\b(bread|toast|bagels?|pitas?|naan|wraps?|tortillas?|arepas?|crackers?|cereal|granola|muesli|oats?|oatmeal|porridge|pasta|spaghetti|noodles?|rice|quinoa|couscous|bulgur|barley|farro|polenta|grits|popcorn|potato(es)?|gnocchi)\b/i,
   ],
   ["egg", /\b(eggs?|omelette|omelet|frittata)\b/i],
   ["dairy", /\b(yogurt|yoghurt|skyr|kefir|milk|cheese|cheddar|mozzarella|feta|parmesan|ricotta|halloumi|whey)\b/i],
